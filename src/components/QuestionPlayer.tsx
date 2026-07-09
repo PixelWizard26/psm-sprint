@@ -196,7 +196,7 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
   const isChoice = format.kind === "recognition" || format.kind === "full" || format.kind === "hidden-count";
 
   return (
-    <div className="relative">
+    <div className="relative mx-auto max-w-2xl">
       <div className="mb-3 flex items-center justify-between font-util text-xs text-ink-soft">
         <span>
           {index + 1} / {queue.length} · {BOX_LABEL[box]}
@@ -319,7 +319,7 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
             <button
               onClick={submit}
               disabled={selection.length === 0}
-              className="mt-5 w-full rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card transition enabled:hover:bg-ink/90 enabled:active:scale-[0.99] disabled:opacity-40"
+              className="mt-5 w-full rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card transition enabled:hover:bg-primary/90 enabled:active:scale-[0.99] disabled:opacity-40"
             >
               Check
             </button>
@@ -327,7 +327,7 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
           {phase === "think" && (
             <button
               onClick={() => setPhase("selfcheck")}
-              className="mt-5 w-full rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card"
+              className="mt-5 w-full rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card"
             >
               Show the answer
             </button>
@@ -336,7 +336,7 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
             <div className="mt-5 grid grid-cols-2 gap-2">
               <button
                 onClick={() => selfGrade(true)}
-                className="rounded-lg bg-confirm px-4 py-3 font-display font-semibold text-white shadow-card"
+                className="rounded-lg bg-confirm px-4 py-3 font-display font-semibold text-on-primary shadow-card"
               >
                 ✓ I knew it
               </button>
@@ -422,7 +422,7 @@ function OptionRow({
           aria-hidden
           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-util text-[11px] font-semibold ${
             multi ? "rounded" : "rounded-full"
-          } ${selected || icon ? "bg-ink text-white" : "border border-ink-faint text-ink-soft"}`}
+          } ${selected || icon ? "bg-primary text-on-primary" : "border border-ink-faint text-ink-soft"}`}
         >
           {icon ?? index + 1}
         </span>
@@ -451,7 +451,7 @@ function RevealPanel({
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 500, damping: 22 }}
         className={`flex items-center justify-between rounded-lg px-3 py-2 font-display font-bold ${
-          wasCorrect ? "bg-confirm text-white" : "bg-flag text-white"
+          wasCorrect ? "bg-confirm text-on-primary" : "bg-flag text-on-primary"
         }`}
         role="status"
       >
@@ -470,7 +470,7 @@ function RevealPanel({
 
       <button
         onClick={onContinue}
-        className="w-full rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card transition hover:bg-ink/90 active:scale-[0.99]"
+        className="w-full rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card transition hover:bg-primary/90 active:scale-[0.99]"
       >
         Continue
       </button>

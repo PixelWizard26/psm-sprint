@@ -75,7 +75,7 @@ export default function FlashcardsPage() {
   };
 
   return (
-    <div>
+    <div className="mx-auto max-w-2xl">
       <div className="mb-3 flex items-center justify-between font-util text-xs text-ink-soft">
         <span>
           card {index + 1} / {deck.length}
@@ -141,7 +141,7 @@ export default function FlashcardsPage() {
         <button onClick={prev} disabled={index === 0} className="rounded-lg border border-line bg-card px-4 py-2.5 font-display font-semibold shadow-card disabled:opacity-40">
           ← Back
         </button>
-        <button onClick={() => setFlipped(!flipped)} className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white shadow-card">
+        <button onClick={() => setFlipped(!flipped)} className="rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary shadow-card">
           Flip
         </button>
         {atEnd ? (

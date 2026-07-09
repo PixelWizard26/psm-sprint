@@ -26,7 +26,7 @@ export function LevelUpOverlay({ levelName, onDone }: { levelName: string | null
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-6"
           role="dialog"
           aria-modal="true"
           aria-label={`Level up: you are now ${levelName}`}
@@ -46,15 +46,15 @@ export function LevelUpOverlay({ levelName, onDone }: { levelName: string | null
             initial={reduceMotion ? { opacity: 0 } : { scale: 1.6, rotate: -6, opacity: 0 }}
             animate={reduceMotion ? { opacity: 1 } : { scale: 1, rotate: -1.5, opacity: 1 }}
             transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.15 }}
-            className="w-full max-w-xs rounded-sm bg-sticky p-6 text-center text-ink shadow-sticky"
+            className="w-full max-w-xs rounded-sm bg-sticky p-6 text-center text-on-accent shadow-sticky"
           >
             <p className="font-hand text-3xl leading-none">level up</p>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight">{levelName}</p>
-            <p className="mt-2 text-sm text-ink/80">The team room takes you more seriously now.</p>
+            <p className="mt-2 text-sm text-on-accent/80">The team room takes you more seriously now.</p>
             <button
               onClick={onDone}
               autoFocus
-              className="mt-5 w-full rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white"
+              className="mt-5 w-full rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary"
             >
               Keep going
             </button>

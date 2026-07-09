@@ -104,7 +104,7 @@ export function CloudSyncPanel() {
             <button
               onClick={turnOn}
               disabled={busy}
-              className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white shadow-card disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary shadow-card disabled:opacity-50"
             >
               {busy ? "Turning on…" : "Turn on cloud sync"}
             </button>
@@ -130,7 +130,7 @@ export function CloudSyncPanel() {
                   <button
                     onClick={connect}
                     disabled={busy || codeInput.replace(/[^A-Za-z0-9]/g, "").length < 16}
-                    className="rounded-lg bg-ink px-3 py-2 font-display text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-lg bg-primary px-3 py-2 font-display text-sm font-semibold text-on-primary disabled:opacity-50"
                   >
                     {busy ? "Connecting…" : "Connect"}
                   </button>
@@ -160,7 +160,7 @@ export function CloudSyncPanel() {
             <p className="font-util text-xs uppercase tracking-wide text-ink-soft">Your sync code — keep it private</p>
             <div className="mt-1 flex items-center gap-2">
               <code className="flex-1 break-all font-util text-sm font-semibold">{syncId}</code>
-              <button onClick={copyCode} className="shrink-0 rounded-md bg-ink px-2.5 py-1.5 font-util text-xs text-white">
+              <button onClick={copyCode} className="shrink-0 rounded-md bg-primary px-2.5 py-1.5 font-util text-xs text-on-primary">
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
@@ -172,7 +172,7 @@ export function CloudSyncPanel() {
             <button
               onClick={syncNow}
               disabled={busy}
-              className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white shadow-card disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary shadow-card disabled:opacity-50"
             >
               {busy ? "Syncing…" : "Sync now"}
             </button>

@@ -118,7 +118,7 @@ function Recap({ results, timedOut, onAgain }: { results: PlayerResult[]; timedO
           </ul>
           {rereadQ.explanation && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{rereadQ.explanation}</p>}
           {rereadQ.reviewFlag && (
-            <p className="mt-3 rounded-sm bg-sticky p-2.5 text-sm">
+            <p className="mt-3 rounded-sm bg-sticky p-2.5 text-sm text-on-accent">
               <span className="font-hand text-lg leading-none">note </span>
               {rereadQ.reviewFlag}
             </p>
@@ -127,7 +127,7 @@ function Recap({ results, timedOut, onAgain }: { results: PlayerResult[]; timedO
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={onAgain} className="rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card">
+        <button onClick={onAgain} className="rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card">
           Another session
         </button>
         <Link href="/" className="rounded-lg border border-line bg-card px-4 py-3 text-center font-display font-semibold shadow-card">
@@ -140,9 +140,9 @@ function Recap({ results, timedOut, onAgain }: { results: PlayerResult[]; timedO
 
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl border p-3 shadow-card ${highlight ? "-rotate-1 border-sticky-deep bg-sticky" : "border-line bg-card"}`}>
+    <div className={`rounded-xl border p-3 shadow-card ${highlight ? "-rotate-1 border-sticky-deep bg-sticky text-on-accent" : "border-line bg-card"}`}>
       <p className="font-display text-xl font-bold leading-none">{value}</p>
-      <p className={`mt-1 text-[11px] ${highlight ? "text-ink/70" : "text-ink-soft"}`}>{label}</p>
+      <p className={`mt-1 text-[11px] ${highlight ? "text-on-accent/70" : "text-ink-soft"}`}>{label}</p>
     </div>
   );
 }

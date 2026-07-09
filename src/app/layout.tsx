@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { BottomNav, MobileTopBar, Sidebar } from "@/components/AppNav";
 import { CloudSync } from "@/components/CloudSync";
 import { SwRegister } from "@/components/SwRegister";
-import { TopBar } from "@/components/TopBar";
+import { themeInitScript } from "@/lib/theme";
 
 const spaceGrotesk = localFont({
   src: "../fonts/space-grotesk.woff2",
@@ -39,9 +40,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f7f5",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#131a21" },
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -49,10 +54,22 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       className={`${spaceGrotesk.variable} ${publicSans.variable} ${plexMono.variable} ${caveat.variable} h-full`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">
-        <TopBar />
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-dvh">
+        <div className="mx-auto flex min-h-dvh w-full max-w-7xl">
+          <Sidebar />
+          <div className="flex min-h-dvh flex-1 flex-col">
+            <MobileTopBar />
+            <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:max-w-4xl md:px-8 md:pb-14 md:pt-9">
+              {children}
+            </main>
+          </div>
+        </div>
+        <BottomNav />
         <SwRegister />
         <CloudSync />
       </body>
