@@ -303,19 +303,46 @@ TOPIC_RULES: list[tuple[str, list[tuple[str, int]]]] = [
 ]
 
 # --- 2020-Guide terminology audit --------------------------------------------
-OUTDATED_TERMS: list[tuple[str, str]] = [
-    (r"development team", 'Uses "Development Team"; the 2020 Guide replaced it with "Developers" — one Scrum Team, no sub-teams.'),
-    (r"\bstand.?up\b", 'Calls the Daily Scrum a "stand-up"; the 2020 Guide never requires standing or that name.'),
+# FLAG_TERMS decide *whether* a question is outdated (this set is hand-reviewed,
+# so the current/outdated/suspect split stays stable). CORRECTIONS decide *which*
+# note the badge shows, most-specific first — so the pervasive "Development Team"
+# swap (last) no longer masks the rarer, more instructive gotchas. A few entries
+# in CORRECTIONS are not in FLAG_TERMS (velocity, estimation, team size, the old
+# "three questions"): they never flag a question on their own, they only add a
+# sharper correction to a question already flagged for something else.
+FLAG_TERMS: list[str] = [
+    r"development team",
+    r"\bstand.?up\b",
+    r"\bgrooming\b",
+    r"\buser stor(y|ies)\b|\bstory\b|\bstories\b",
+    r"self.?organiz",
+    r"servant.?leader",
+    r"sprint burndown",
+    r"release planning",
+    r"\bsprint 0\b|sprint zero",
+    r"hardening sprint",
+    r"scrum of scrums",
+    r"\bcommitted\b.*\bforecast|forecast\b.*\bcommit",
+]
+
+CORRECTIONS: list[tuple[str, str]] = [
+    (r"hardening sprint", 'Mentions a "hardening Sprint"; the 2020 Guide has no such Sprint type — every Sprint yields a usable Increment.'),
+    (r"\bsprint 0\b|sprint zero", 'Mentions "Sprint 0"; no such thing exists in Scrum — the first Sprint already produces a usable Increment.'),
+    (r"release planning", 'Treats "Release Planning" as a Scrum element; it was dropped — releasing is continuous, not a Scrum event.'),
+    (r"scrum of scrums", 'Uses "Scrum of Scrums"; a common scaling practice, but not part of the 2020 Scrum Guide.'),
+    (r"sprint burndown", 'Names the "Sprint Burndown" as a required artifact; the 2020 Guide makes burndowns optional practices, not artifacts.'),
+    (r"burn.?down chart|burn.?up chart", 'Leans on a burndown/up chart; the 2020 Guide prescribes no such chart — progress tracking is the team’s choice.'),
+    (r"\bvelocity\b", 'Leans on "velocity"; it’s a popular metric but appears nowhere in the 2020 Scrum Guide.'),
+    (r"story points|estimated in hours|estimate.{0,12}in hours|each task is estimated", 'Prescribes an estimation method (story points/hours); the 2020 Guide prescribes none — the Developers size work however they choose.'),
+    (r"3 to 9|three to nine|seven plus or minus|plus or minus 3\b", 'Cites a 3-to-9 team size; the 2020 Guide says a Scrum Team is typically 10 or fewer people.'),
     (r"\bgrooming\b", 'Says "grooming"; the current term is Product Backlog "refinement".'),
     (r"\buser stor(y|ies)\b|\bstory\b|\bstories\b", 'Uses "Story/user stories"; the 2020 Guide only says Product Backlog items.'),
     (r"self.?organiz", 'Says "self-organizing"; the 2020 Guide switched to "self-managing".'),
-    (r"servant.?leader", 'Says "servant-leader"; the 2020 Guide reframed this as "true leaders who serve".'),
-    (r"sprint burndown", 'Names the "Sprint Burndown" as if required; the 2020 Guide treats burndowns as optional practices, not artifacts.'),
-    (r"release planning", 'Refers to "Release Planning" as a Scrum element; it was dropped — releasing is continuous, not a Scrum event.'),
-    (r"\bsprint 0\b|sprint zero", 'Mentions "Sprint 0"; no such thing exists in Scrum — every Sprint delivers a usable Increment.'),
-    (r"hardening sprint", 'Mentions a "hardening Sprint"; the Guide has no such Sprint type.'),
-    (r"scrum of scrums", 'Uses "Scrum of Scrums"; a common practice but not part of the 2020 Scrum Guide.'),
-    (r"\bcommitted\b.*\bforecast|forecast\b.*\bcommit", 'Mixes "commit" and "forecast"; since 2011 the team forecasts work, and 2020 reserves "commitment" for artifacts.'),
+    (r"servant.?leader", 'Says "servant-leader"; the 2020 Guide reframed the Scrum Master as a "true leader who serves".'),
+    (r"three questions|what did (i|you) do yesterday", 'Frames the Daily Scrum around the old "three questions"; the 2020 Guide dropped that script — the Developers choose how to run it.'),
+    (r"\bstand.?up\b", 'Calls the Daily Scrum a "stand-up"; the 2020 Guide never requires standing or that name.'),
+    (r"\bcommitted\b.*\bforecast|forecast\b.*\bcommit", 'Blurs "commit" and "forecast"; the team forecasts the Sprint’s work, and 2020 reserves "commitment" for the Sprint Goal, Product Goal, and Definition of Done.'),
+    (r"development team", 'Uses "Development Team"; the 2020 Guide replaced it with "Developers" — one Scrum Team, no sub-teams.'),
 ]
 
 
@@ -328,11 +355,14 @@ def classify(q: dict) -> None:
             best_topic, best_score = topic, score
     q["topic"] = best_topic
 
-    for pat, reason in OUTDATED_TERMS:
-        if re.search(pat, hay, re.IGNORECASE):
-            q["guideAlignment"] = "outdated-terminology"
-            q["reviewFlag"] = reason
-            return
+    if any(re.search(pat, hay) for pat in FLAG_TERMS):
+        q["guideAlignment"] = "outdated-terminology"
+        for pat, reason in CORRECTIONS:
+            if re.search(pat, hay):
+                q["reviewFlag"] = reason
+                return
+        q["reviewFlag"] = "Uses 2020-outdated Scrum vocabulary."  # unreachable safety net
+        return
     q["guideAlignment"] = "current"
     q["reviewFlag"] = None
 
