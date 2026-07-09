@@ -60,7 +60,7 @@ export default function DrillPage() {
               setDone(null);
               setGeneration((g) => g + 1);
             }}
-            className="rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card"
+            className="rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card"
           >
             Drill again
           </button>

@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
-  /* The team room: ink on a whiteboard, sticky-note yellow as the signature. */
+  /* The team room, daylight. Ink on a whiteboard; sticky-note yellow signature. */
   --color-ink: #22303c;
   --color-ink-soft: #51606d;
   --color-ink-faint: #6d7a87;
@@ -19,6 +21,13 @@
   --color-flag: #c53a30;
   --color-flag-pale: #fbe9e7;
 
+  /* Semantic roles that behave differently per theme. */
+  --color-primary: #22303c; /* solid button surface */
+  --color-on-primary: #ffffff; /* text on a primary/marker fill (flips) */
+  --color-on-accent: #22303c; /* text on a bright yellow accent (stays dark) */
+  --color-track: #e4e7e3; /* empty progress track */
+  --color-scrim: #0b1116; /* modal backdrop (stays dark) */
+
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-util: var(--font-plex-mono), ui-monospace, monospace;
@@ -30,19 +39,50 @@
 
 :root {
   color-scheme: light;
+  --dot: rgb(34 48 60 / 0.06);
+}
+
+/* The team room, after hours: a dark chalkboard wall. Sticky notes still glow. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --dot: rgb(233 236 239 / 0.05);
+
+  --color-ink: #e8ecef;
+  --color-ink-soft: #a7b3bc;
+  --color-ink-faint: #7c8893;
+  --color-board: #131a21;
+  --color-card: #1e2932;
+  --color-line: #313e48;
+  --color-sticky: #ffc933;
+  --color-sticky-deep: #f0b83e;
+  --color-sticky-pale: #37301c;
+  --color-marker: #6b93ea;
+  --color-marker-soft: #46586e;
+  --color-marker-pale: #22314f;
+  --color-confirm: #2fa877;
+  --color-confirm-pale: #16332a;
+  --color-flag: #e0685f;
+  --color-flag-pale: #382220;
+
+  --color-primary: #e9edf0; /* light chalk button — pops on the dark board */
+  --color-on-primary: #131a20; /* dark text on the chalk button and on bright fills */
+  --color-on-accent: #22303c;
+  --color-track: #2b3842;
+  --color-scrim: #05090d;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.35);
+  --shadow-sticky: 0 2px 4px rgb(0 0 0 / 0.45), 0 10px 20px rgb(0 0 0 / 0.4);
 }
 
 body {
   background-color: var(--color-board);
-  /* faint whiteboard dot grid */
-  background-image: radial-gradient(rgb(34 48 60 / 0.055) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Visible keyboard focus, everywhere. */
 :focus-visible {
   outline: 2px solid var(--color-marker);
   outline-offset: 2px;

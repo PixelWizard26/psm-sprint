@@ -83,7 +83,7 @@ export default function SettingsPage() {
           Export downloads a JSON file of your progress; import reads one back. Handy for a keepsake backup or moving without cloud sync.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={download} className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white shadow-card">
+          <button onClick={download} className="rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary shadow-card">
             Export progress
           </button>
           <button onClick={() => fileRef.current?.click()} className="rounded-lg border border-line bg-card px-4 py-2.5 font-display font-semibold shadow-card">
@@ -118,7 +118,7 @@ export default function SettingsPage() {
                   setConfirmReset(false);
                   setMessage({ kind: "ok", text: "Fresh board. Everything starts at zero." });
                 }}
-                className="rounded-lg bg-flag px-4 py-2 font-display font-semibold text-white"
+                className="rounded-lg bg-flag px-4 py-2 font-display font-semibold text-on-primary"
               >
                 Delete it all
               </button>

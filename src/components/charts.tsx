@@ -7,10 +7,12 @@
  * (visible labels are the contrast relief), never color alone.
  */
 
+// Empty track follows the theme; the three filled states keep their validated
+// hues (they read on both the light and dark card surfaces).
 const STATE_COLORS = {
-  new: "#e4e7e3",
+  new: "var(--color-track)",
   learning: "#7d9cdf",
-  familiar: "#2b59c3",
+  familiar: "#3f6fd8",
   mastered: "#e5a400",
 } as const;
 
@@ -104,7 +106,7 @@ export function TopicBars({ stats }: { stats: TopicStat[] }) {
                 {pct}%{s.accuracy < 0.7 ? " ▲" : ""}
               </span>
             </div>
-            <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[#e4e7e3]" role="img" aria-label={`${s.topic}: ${pct} percent accuracy over ${s.attempts} answers`}>
+            <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-track" role="img" aria-label={`${s.topic}: ${pct} percent accuracy over ${s.attempts} answers`}>
               <div className="h-full rounded-full bg-marker" style={{ width: `${Math.max(2, pct)}%` }} />
             </div>
           </li>
@@ -152,8 +154,8 @@ export function Burndown({ totalQuestions, mastered, examDate, history }: Burndo
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Burndown: ${remaining} questions left to master, ${daysLeft} days until the exam`}>
         {/* gridline at zero and start */}
-        <line x1={PAD.l} y1={y(0)} x2={W - PAD.r} y2={y(0)} stroke="#dde1dc" strokeWidth="1" />
-        <line x1={PAD.l} y1={y(totalQuestions)} x2={W - PAD.r} y2={y(totalQuestions)} stroke="#dde1dc" strokeWidth="1" strokeDasharray="2 3" />
+        <line x1={PAD.l} y1={y(0)} x2={W - PAD.r} y2={y(0)} stroke="var(--color-line)" strokeWidth="1" />
+        <line x1={PAD.l} y1={y(totalQuestions)} x2={W - PAD.r} y2={y(totalQuestions)} stroke="var(--color-line)" strokeWidth="1" strokeDasharray="2 3" />
         <text x={PAD.l - 6} y={y(0) + 4} textAnchor="end" fontSize="10" className="fill-ink-soft font-util">0</text>
         <text x={PAD.l - 6} y={y(totalQuestions) + 4} textAnchor="end" fontSize="10" className="fill-ink-soft font-util">{totalQuestions}</text>
         {/* needed pace */}
@@ -162,13 +164,13 @@ export function Burndown({ totalQuestions, mastered, examDate, history }: Burndo
           y1={y(remaining)}
           x2={x(examDate)}
           y2={y(0)}
-          stroke="#6d7a87"
+          stroke="var(--color-ink-faint)"
           strokeWidth="2"
           strokeDasharray="5 5"
         />
         {/* actual */}
-        <path d={path} fill="none" stroke="#22303c" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={x(today)} cy={y(remaining)} r="4" fill="#22303c" stroke="#f6f7f5" strokeWidth="2" />
+        <path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(today)} cy={y(remaining)} r="4" fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth="2" />
         <text x={Math.min(x(today) + 8, W - 90)} y={Math.max(y(remaining) - 8, 12)} fontSize="11" className="fill-ink font-util">
           {remaining} left
         </text>

@@ -8,7 +8,7 @@ export function StickyNote({ alignment, reason }: { alignment: GuideAlignment; r
   const label = alignment === "suspect-answer" ? "check this answer" : "2020 Guide update";
   return (
     <aside
-      className="-rotate-1 rounded-sm bg-sticky p-3 text-ink shadow-sticky"
+      className="-rotate-1 rounded-sm bg-sticky p-3 text-on-accent shadow-sticky"
       aria-label={`Guide note: ${label}`}
     >
       <p className="font-hand text-xl leading-none">{label}</p>

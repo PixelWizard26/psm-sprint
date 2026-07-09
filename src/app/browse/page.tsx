@@ -17,8 +17,8 @@ const MASTERY_LABEL: Record<MasteryState, string> = {
 const MASTERY_CHIP: Record<MasteryState, string> = {
   new: "bg-board text-ink-soft border-line",
   learning: "bg-marker-pale text-ink border-marker-soft",
-  familiar: "bg-marker text-white border-marker",
-  mastered: "bg-sticky text-ink border-sticky-deep",
+  familiar: "bg-marker text-on-primary border-marker",
+  mastered: "bg-sticky text-on-accent border-sticky-deep",
 };
 
 export default function BrowsePage() {

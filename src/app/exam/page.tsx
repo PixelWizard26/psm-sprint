@@ -97,7 +97,7 @@ export default function ExamPage() {
           <li>No feedback until the end. Flag anything to revisit.</li>
           <li>Doesn’t touch your Leitner boxes — this is a measurement, not practice.</li>
         </ul>
-        <button onClick={start} className="w-full rounded-xl bg-ink px-5 py-4 font-display text-lg font-semibold text-white shadow-card">
+        <button onClick={start} className="w-full rounded-xl bg-primary px-5 py-4 font-display text-lg font-semibold text-on-primary shadow-card">
           Start the clock
         </button>
         <Link href="/" className="block text-center text-sm text-marker underline">
@@ -112,10 +112,10 @@ export default function ExamPage() {
     const wrongOnes = paper.filter((q) => !gradeAnswer(q.correct, answers[q.id] ?? []));
     return (
       <div className="space-y-5">
-        <header className={`-rotate-1 rounded-sm p-5 text-center shadow-sticky ${record.passed ? "bg-sticky" : "bg-card border border-line"}`}>
+        <header className={`-rotate-1 rounded-sm p-5 text-center shadow-sticky ${record.passed ? "bg-sticky text-on-accent" : "bg-card border border-line"}`}>
           <p className="font-hand text-2xl leading-none">{record.passed ? "that's a pass" : "not this time"}</p>
           <p className="mt-2 font-display text-4xl font-bold">{pct}%</p>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className={`mt-1 text-sm ${record.passed ? "text-on-accent/80" : "text-ink-soft"}`}>
             {record.correct}/{record.total} correct · pass mark {Math.round(PASS_MARK * 100)}% ·{" "}
             {Math.floor(record.secondsLeft / 60)}:{String(record.secondsLeft % 60).padStart(2, "0")} left on the clock
           </p>
@@ -136,7 +136,7 @@ export default function ExamPage() {
                         {t.correct}/{t.total}
                       </span>
                     </div>
-                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[#e4e7e3]">
+                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-track">
                       <div className={`h-full rounded-full ${p < 70 ? "bg-flag" : "bg-marker"}`} style={{ width: `${Math.max(2, p)}%` }} />
                     </div>
                   </li>
@@ -170,7 +170,7 @@ export default function ExamPage() {
         )}
 
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={start} className="rounded-lg bg-ink px-4 py-3 font-display font-semibold text-white shadow-card">
+          <button onClick={start} className="rounded-lg bg-primary px-4 py-3 font-display font-semibold text-on-primary shadow-card">
             Take another
           </button>
           <Link href="/" className="rounded-lg border border-line bg-card px-4 py-3 text-center font-display font-semibold shadow-card">
@@ -202,7 +202,7 @@ export default function ExamPage() {
         <span className="text-ink-soft">
           {pos + 1} / {paper.length} · {answeredCount} answered
         </span>
-        <span className={`rounded-md px-2 py-1 ${low ? "bg-flag text-white" : "border border-line bg-card text-ink"}`} role="timer" aria-label={`${Math.floor(secondsLeft / 60)} minutes ${secondsLeft % 60} seconds left`}>
+        <span className={`rounded-md px-2 py-1 ${low ? "bg-flag text-on-primary" : "border border-line bg-card text-ink"}`} role="timer" aria-label={`${Math.floor(secondsLeft / 60)} minutes ${secondsLeft % 60} seconds left`}>
           {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
         </span>
       </div>
@@ -241,7 +241,7 @@ export default function ExamPage() {
                   aria-hidden
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-util text-[11px] font-semibold ${
                     q.selectType === "multi" ? "rounded" : "rounded-full"
-                  } ${sel.includes(o.letter) ? "bg-ink text-white" : "border border-ink-faint text-ink-soft"}`}
+                  } ${sel.includes(o.letter) ? "bg-primary text-on-primary" : "border border-ink-faint text-ink-soft"}`}
                 >
                   {o.letter}
                 </span>
@@ -273,7 +273,7 @@ export default function ExamPage() {
                 onClick={() => setPos(i)}
                 aria-label={`Question ${i + 1}${done ? ", answered" : ""}${flagged ? ", flagged" : ""}${i === pos ? ", current" : ""}`}
                 className={`relative h-7 rounded font-util text-[10px] ${
-                  i === pos ? "bg-ink text-white" : done ? "bg-marker-pale text-ink" : "bg-board text-ink-soft"
+                  i === pos ? "bg-primary text-on-primary" : done ? "bg-marker-pale text-ink" : "bg-board text-ink-soft"
                 } ${flagged ? "ring-2 ring-sticky-deep" : ""}`}
               >
                 {i + 1}
@@ -292,7 +292,7 @@ export default function ExamPage() {
             Submit for grading?
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={() => submit(secondsLeft)} className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white">
+            <button onClick={() => submit(secondsLeft)} className="rounded-lg bg-primary px-4 py-2.5 font-display font-semibold text-on-primary">
               Submit
             </button>
             <button onClick={() => setConfirmSubmit(false)} className="rounded-lg border border-line bg-card px-4 py-2.5 font-display font-semibold">
