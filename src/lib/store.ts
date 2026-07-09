@@ -6,6 +6,7 @@ import { earnedBadges } from "./badges";
 import { applyAnswer, isoDate, newProgress } from "./leitner";
 import { questions } from "./questions";
 import { initialStreak, recordStudyDay } from "./streak";
+import { canonicalCode, cloudPull, cloudPush, generateSyncCode } from "./sync";
 import type { AnswerEvents, QuestionProgress, StreakState } from "./types";
 import { answerXp, levelForXp } from "./xp";
 
@@ -24,7 +25,7 @@ export interface AnswerOutcome extends AnswerEvents {
   newBadges: string[];
 }
 
-interface PersistedState {
+interface SyncableData {
   progress: Record<string, QuestionProgress>;
   xp: number;
   streak: StreakState;
@@ -32,6 +33,17 @@ interface PersistedState {
   examDate: string | null;
   mockExams: MockExamRecord[];
 }
+
+interface PersistedState extends SyncableData {
+  /** secret code identifying this progress in the cloud; null = sync off */
+  syncId: string | null;
+  /** epoch ms of the last local change — used to resolve which side is newer */
+  localUpdatedAt: number;
+  /** server timestamp of the last successful push/pull, for display */
+  cloudSyncedAt: string | null;
+}
+
+export type CloudResult = { ok: boolean; error?: string; applied?: boolean; found?: boolean };
 
 interface AppState extends PersistedState {
   hasHydrated: boolean;
@@ -42,18 +54,68 @@ interface AppState extends PersistedState {
   exportState: () => string;
   importState: (json: string) => { ok: boolean; error?: string };
   resetAll: () => void;
+  // cloud sync
+  enableCloudSync: () => string;
+  connectCloudSync: (code: string) => Promise<CloudResult>;
+  pushCloud: () => Promise<CloudResult>;
+  pullCloud: () => Promise<CloudResult>;
+  disconnectCloudSync: () => void;
 }
 
 const EXPORT_VERSION = 1;
 
-function initialPersisted(): PersistedState {
+function initialSyncable(): SyncableData {
   return { progress: {}, xp: 0, streak: initialStreak(), badges: {}, examDate: null, mockExams: [] };
 }
+
+interface CloudPayload extends SyncableData {
+  version: number;
+  localUpdatedAt: number;
+}
+
+function cloudPayloadOf(s: PersistedState): CloudPayload {
+  return {
+    version: EXPORT_VERSION,
+    progress: s.progress,
+    xp: s.xp,
+    streak: s.streak,
+    badges: s.badges,
+    examDate: s.examDate,
+    mockExams: s.mockExams,
+    localUpdatedAt: s.localUpdatedAt,
+  };
+}
+
+function syncableFromPayload(p: CloudPayload): SyncableData {
+  return {
+    progress: p.progress ?? {},
+    xp: p.xp ?? 0,
+    streak: p.streak ?? initialStreak(),
+    badges: p.badges ?? {},
+    examDate: p.examDate ?? null,
+    mockExams: p.mockExams ?? [],
+  };
+}
+
+function isCloudPayload(p: unknown): p is CloudPayload {
+  return (
+    typeof p === "object" &&
+    p !== null &&
+    (p as CloudPayload).version === EXPORT_VERSION &&
+    typeof (p as CloudPayload).xp === "number" &&
+    typeof (p as CloudPayload).progress === "object"
+  );
+}
+
+const OFFLINE = "Couldn't reach the sync server. Check your connection and try again.";
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      ...initialPersisted(),
+      ...initialSyncable(),
+      syncId: null,
+      localUpdatedAt: 0,
+      cloudSyncedAt: null,
       hasHydrated: false,
       setHasHydrated: (v) => set({ hasHydrated: v }),
 
@@ -82,7 +144,7 @@ export const useAppStore = create<AppState>()(
           }
         }
 
-        set({ progress, xp, streak, badges });
+        set({ progress, xp, streak, badges, localUpdatedAt: Date.now() });
         return { correct: wasCorrect, promoted: wasCorrect && promoted, newlyMastered, firstTry, xpGained, levelUp, newBadges };
       },
 
@@ -102,11 +164,11 @@ export const useAppStore = create<AppState>()(
             newBadges.push(id);
           }
         }
-        set({ mockExams, badges });
+        set({ mockExams, badges, localUpdatedAt: Date.now() });
         return newBadges;
       },
 
-      setExamDate: (examDate) => set({ examDate }),
+      setExamDate: (examDate) => set({ examDate, localUpdatedAt: Date.now() }),
 
       exportState: () => {
         const { progress, xp, streak, badges, examDate, mockExams } = get();
@@ -121,24 +183,95 @@ export const useAppStore = create<AppState>()(
           if (typeof data.xp !== "number" || typeof data.progress !== "object") {
             return { ok: false, error: "The file is missing progress data. Pick a file created by Export progress." };
           }
-          set({
-            progress: data.progress ?? {},
-            xp: data.xp ?? 0,
-            streak: data.streak ?? initialStreak(),
-            badges: data.badges ?? {},
-            examDate: data.examDate ?? null,
-            mockExams: data.mockExams ?? [],
-          });
+          set({ ...syncableFromPayload({ ...data, version: EXPORT_VERSION, localUpdatedAt: Date.now() }), localUpdatedAt: Date.now() });
           return { ok: true };
         } catch {
           return { ok: false, error: "Couldn't read that file as JSON. Pick a file created by Export progress." };
         }
       },
 
-      resetAll: () => set(initialPersisted()),
+      // Wipe local data but stay connected, so the reset propagates to the cloud.
+      resetAll: () => set({ ...initialSyncable(), localUpdatedAt: Date.now() }),
+
+      enableCloudSync: () => {
+        const code = generateSyncCode();
+        set({ syncId: code, localUpdatedAt: Date.now() });
+        return code;
+      },
+
+      connectCloudSync: async (rawCode) => {
+        const syncId = canonicalCode(rawCode);
+        try {
+          const snap = await cloudPull(syncId);
+          if (snap === null) {
+            // No cloud data for this code yet: adopt it and upload what we have.
+            set({ syncId });
+            return get().pushCloud().then((r) => ({ ...r, found: false }));
+          }
+          if (!isCloudPayload(snap.payload)) {
+            return { ok: false, error: "That code has data in a format this app doesn't recognize." };
+          }
+          set({
+            ...syncableFromPayload(snap.payload),
+            syncId,
+            localUpdatedAt: snap.payload.localUpdatedAt ?? Date.now(),
+            cloudSyncedAt: snap.updatedAt,
+          });
+          return { ok: true, found: true, applied: true };
+        } catch {
+          return { ok: false, error: OFFLINE };
+        }
+      },
+
+      pushCloud: async () => {
+        const { syncId } = get();
+        if (!syncId) return { ok: false, error: "Cloud sync is off." };
+        try {
+          const ts = await cloudPush(syncId, cloudPayloadOf(get()));
+          set({ cloudSyncedAt: ts });
+          return { ok: true };
+        } catch {
+          return { ok: false, error: "Couldn't save to the cloud. Your progress is still safe on this device." };
+        }
+      },
+
+      pullCloud: async () => {
+        const { syncId, localUpdatedAt } = get();
+        if (!syncId) return { ok: false, error: "Cloud sync is off." };
+        try {
+          const snap = await cloudPull(syncId);
+          if (snap === null) return { ok: true, applied: false };
+          if (!isCloudPayload(snap.payload)) return { ok: false, error: "Cloud data format mismatch." };
+          if ((snap.payload.localUpdatedAt ?? 0) > localUpdatedAt) {
+            set({
+              ...syncableFromPayload(snap.payload),
+              localUpdatedAt: snap.payload.localUpdatedAt ?? Date.now(),
+              cloudSyncedAt: snap.updatedAt,
+            });
+            return { ok: true, applied: true };
+          }
+          set({ cloudSyncedAt: snap.updatedAt });
+          return { ok: true, applied: false };
+        } catch {
+          return { ok: false, error: OFFLINE };
+        }
+      },
+
+      disconnectCloudSync: () => set({ syncId: null, cloudSyncedAt: null }),
     }),
     {
       name: "psm-sprint-v1",
+      partialize: (s) => ({
+        progress: s.progress,
+        xp: s.xp,
+        streak: s.streak,
+        badges: s.badges,
+        examDate: s.examDate,
+        mockExams: s.mockExams,
+        syncId: s.syncId,
+        localUpdatedAt: s.localUpdatedAt,
+        cloudSyncedAt: s.cloudSyncedAt,
+      }),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     },
   ),
