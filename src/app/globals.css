@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  /* The team room: ink on a whiteboard, sticky-note yellow as the signature. */
+  --color-ink: #22303c;
+  --color-ink-soft: #51606d;
+  --color-ink-faint: #6d7a87;
+  --color-board: #f6f7f5;
+  --color-card: #ffffff;
+  --color-line: #dde1dc;
+  --color-sticky: #ffc933;
+  --color-sticky-deep: #e5a400;
+  --color-sticky-pale: #fff3cf;
+  --color-marker: #2b59c3;
+  --color-marker-soft: #7d9cdf;
+  --color-marker-pale: #e7edfa;
+  --color-confirm: #1e8a5b;
+  --color-confirm-pale: #e2f2ea;
+  --color-flag: #c53a30;
+  --color-flag-pale: #fbe9e7;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-util: var(--font-plex-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+
+  --shadow-card: 0 1px 2px rgb(34 48 60 / 0.06), 0 4px 12px rgb(34 48 60 / 0.06);
+  --shadow-sticky: 0 2px 3px rgb(34 48 60 / 0.14), 0 8px 16px rgb(34 48 60 / 0.1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-board);
+  /* faint whiteboard dot grid */
+  background-image: radial-gradient(rgb(34 48 60 / 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-marker);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes pulse-wrong {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(0.985); }
+  60% { transform: scale(1.012); }
+}
+
+.animate-pulse-wrong {
+  animation: pulse-wrong 0.45s ease-out 2;
+}
