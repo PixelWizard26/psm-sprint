@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { QuestionPlayer, type PlayerResult } from "@/components/QuestionPlayer";
 import { stripChooseHint } from "@/lib/format";
 import { questionById, questions } from "@/lib/questions";
-import { buildSession, SESSION_MINUTES, weakTopics } from "@/lib/session";
+import { buildSession, weakTopics } from "@/lib/session";
 import { useAppStore } from "@/lib/store";
 import type { Question } from "@/lib/types";
 
@@ -13,7 +13,6 @@ export default function LearnPage() {
   const hydrated = useAppStore((s) => s.hasHydrated);
   const [generation, setGeneration] = useState(0);
   const [results, setResults] = useState<PlayerResult[] | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
 
   // Build the queue once the persisted progress is available; a new
   // generation deals a fresh session.
@@ -32,7 +31,6 @@ export default function LearnPage() {
     return (
       <Recap
         results={results}
-        timedOut={timedOut}
         onAgain={() => {
           setResults(null);
           setGeneration((g) => g + 1);
@@ -41,19 +39,12 @@ export default function LearnPage() {
     );
   }
 
-  return (
-    <QuestionPlayer
-      queue={queue}
-      timeLimitMs={SESSION_MINUTES * 60 * 1000}
-      onComplete={(r, meta) => {
-        setResults(r);
-        setTimedOut(meta.timedOut);
-      }}
-    />
-  );
+  // A Learn session is a short round of questions — no clock. Timed pressure
+  // lives in the Mock exam, not here.
+  return <QuestionPlayer queue={queue} onComplete={(r) => setResults(r)} />;
 }
 
-function Recap({ results, timedOut, onAgain }: { results: PlayerResult[]; timedOut: boolean; onAgain: () => void }) {
+function Recap({ results, onAgain }: { results: PlayerResult[]; onAgain: () => void }) {
   const progress = useAppStore((s) => s.progress);
   const xpTotal = results.reduce((s, r) => s + r.xpGained, 0);
   const correct = results.filter((r) => r.correct).length;
@@ -77,11 +68,10 @@ function Recap({ results, timedOut, onAgain }: { results: PlayerResult[]; timedO
       <header>
         <h1 className="font-display text-2xl font-bold tracking-tight">Session recap</h1>
         <p className="mt-1 text-sm text-ink-soft">
-          {results.length === 0
-            ? "Time ran out before the first answer. Try again when you have a clear minute."
-            : timedOut
-              ? "The 7-minute timebox ended the session — that’s the system working."
-              : "Timebox respected. That’s the whole trick."}
+          {results.length === 1
+            ? "One question this round."
+            : `${results.length} questions this round.`}{" "}
+          Short and steady is how this sticks — come back when you have a few minutes.
         </p>
       </header>
 

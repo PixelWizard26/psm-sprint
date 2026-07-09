@@ -21,9 +21,7 @@ export interface PlayerResult {
 
 interface Props {
   queue: Question[];
-  /** end the session early once this many ms have elapsed (checked at question boundaries) */
-  timeLimitMs?: number;
-  onComplete: (results: PlayerResult[], meta: { timedOut: boolean }) => void;
+  onComplete: (results: PlayerResult[]) => void;
 }
 
 type Phase = "answer" | "think" | "selfcheck" | "reveal";
@@ -36,7 +34,7 @@ const BOX_LABEL: Record<Box, string> = {
   5: "recall",
 };
 
-export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
+export function QuestionPlayer({ queue, onComplete }: Props) {
   const recordAnswer = useAppStore((s) => s.recordAnswer);
   const progressMap = useAppStore((s) => s.progress);
   const reduceMotion = useReducedMotion();
@@ -46,16 +44,9 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
   const [wasCorrect, setWasCorrect] = useState(false);
   const [xpGained, setXpGained] = useState(0);
   const [levelUp, setLevelUp] = useState<string | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(timeLimitMs ? Math.floor(timeLimitMs / 1000) : null);
   const resultsRef = useRef<PlayerResult[]>([]);
-  const startedAt = useRef<number | null>(null);
   const doneRef = useRef(false);
   const pendingAdvance = useRef(false);
-
-  // The session clock starts at first paint, not at module load.
-  useEffect(() => {
-    startedAt.current ??= Date.now();
-  }, []);
 
   const question = queue[index];
   // Box is captured when the question is shown, so answering doesn't reshuffle the format.
@@ -71,28 +62,15 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
   );
   const [phase, setPhase] = useState<Phase>(() => (format.kind === "recall" ? "think" : "answer"));
 
-  useEffect(() => {
-    if (!timeLimitMs) return;
-    const t = setInterval(() => {
-      const started = (startedAt.current ??= Date.now());
-      setSecondsLeft(Math.max(0, Math.ceil((started + timeLimitMs - Date.now()) / 1000)));
-    }, 1000);
-    return () => clearInterval(t);
-  }, [timeLimitMs]);
-
-  const finish = useCallback(
-    (timedOut: boolean) => {
-      if (doneRef.current) return;
-      doneRef.current = true;
-      onComplete(resultsRef.current, { timedOut });
-    },
-    [onComplete],
-  );
+  const finish = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onComplete(resultsRef.current);
+  }, [onComplete]);
 
   const advance = useCallback(() => {
-    const timeUp = timeLimitMs !== undefined && Date.now() - (startedAt.current ?? Date.now()) >= timeLimitMs;
-    if (index + 1 >= queue.length || timeUp) {
-      finish(timeUp && index + 1 < queue.length);
+    if (index + 1 >= queue.length) {
+      finish();
       return;
     }
     const nextQ = queue[index + 1];
@@ -101,7 +79,7 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
     setSelection([]);
     setXpGained(0);
     setPhase(formatFor(nextQ, nextBox, allQuestions).kind === "recall" ? "think" : "answer");
-  }, [index, queue, timeLimitMs, finish, progressMap]);
+  }, [index, queue, finish, progressMap]);
 
   const commit = useCallback(
     (correct: boolean, thenAdvance = false) => {
@@ -197,15 +175,8 @@ export function QuestionPlayer({ queue, timeLimitMs, onComplete }: Props) {
 
   return (
     <div className="relative mx-auto max-w-2xl">
-      <div className="mb-3 flex items-center justify-between font-util text-xs text-ink-soft">
-        <span>
-          {index + 1} / {queue.length} · {BOX_LABEL[box]}
-        </span>
-        {secondsLeft !== null && (
-          <span aria-label={`Time left: ${Math.floor(secondsLeft / 60)} minutes ${secondsLeft % 60} seconds`}>
-            {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
-          </span>
-        )}
+      <div className="mb-3 font-util text-xs text-ink-soft">
+        {index + 1} / {queue.length} · {BOX_LABEL[box]}
       </div>
 
       <AnimatePresence mode="wait">
