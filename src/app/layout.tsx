@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { CloudSync } from "@/components/CloudSync";
 import { SwRegister } from "@/components/SwRegister";
 import { TopBar } from "@/components/TopBar";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <TopBar />
         <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
         <SwRegister />
+        <CloudSync />
       </body>
     </html>
   );

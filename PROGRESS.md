@@ -166,3 +166,29 @@ Layout: single centered column, mobile-first (375px), max-width ~640px for study
 ## §9 Shipped
 
 Branch `claude/brief-end-to-end-ey7o90`, PR opened against `main`. Merging deploys via Vercel. Reminder recorded in the PR: enable Deployment Protection (Vercel → Project → Settings → Deployment Protection). No secrets anywhere in the project.
+
+---
+
+## Follow-up: cloud sync (added after the initial merge)
+
+The initial build stored everything in localStorage only. Follow-up request: sync progress across phone and computer via Supabase (explicitly **not** in the "anchorpoint" project).
+
+**Where it lives.** The user's Supabase org was at its 2-project free limit, so (per the user's choice) sync lives in the existing **sua-twi** project — in its own namespaced table `sprint_sync`, isolated from the pre-existing `progress` / `ascent_progress` tables and from anchorpoint entirely.
+
+**Design — no accounts, capability-based.**
+- One table `sprint_sync(sync_id text pk, payload jsonb, updated_at, created_at)`.
+- RLS enabled with **no policies** → the anon key has zero direct table access.
+- Two `SECURITY DEFINER` functions are the only entry points: `sprint_pull(code)` returns that code's row; `sprint_push(code, payload)` upserts it (guards: code length 16–128, payload ≤ 1 MB). `execute` granted to `anon` only.
+- The **sync code** is a 24-char, ~118-bit random string (unambiguous alphabet, grouped `XXXXXX-XXXXXX-XXXXXX-XXXXXX`). It's both the identifier and the secret — knowing it is the only way to read/write that row; it can't be enumerated.
+- Client talks to the two RPCs with plain `fetch` (no new dependency). The **publishable** Supabase key is embedded (public-safe by design; RLS + the code are the real protection) and overridable via `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- **Conflict resolution:** last-write-wins by an embedded `localUpdatedAt`. Auto-pull on load (adopt cloud only if newer than local), debounced auto-push (2s) on change. Matches single-user phone↔laptop use.
+
+**Verification.**
+- DB path verified through the Supabase management channel by simulating the `anon` role: push succeeds, pull returns the row, an **unknown code returns nothing** (no leak), and **direct table `SELECT` as anon is denied** by RLS. Test rows deleted (0 remaining).
+- 5 new unit tests for the sync-code helpers (canonicalization, uniqueness, unambiguous alphabet, min length) — total **58 tests green**.
+- `npm run build` clean (zero TS errors), `npm run lint` clean. Both Settings states screenshotted at 375px.
+- **Could not** run the live browser round-trip here: this sandbox's egress policy blocks all non-allowlisted hosts (incl. `*.supabase.co` and even google.com — confirmed via the proxy status endpoint). This is a sandbox-only restriction; the deployed app runs in the user's own browser, which is not behind this proxy, so production sync is unaffected.
+
+## Note on the Vercel 404
+
+The `404: NOT_FOUND` the user saw at `psm-sprint.vercel.app` is a Vercel deploy/config issue, not a code problem — PR #1 is merged into `main`, and `main` builds cleanly (`npm run build` passes here). Most likely the production deployment failed or didn't trigger on the first-ever code merge, or needs a redeploy. Resolution is in the Vercel dashboard (Deployments tab → check the latest build's status/logs; Redeploy if needed), which I can't access from here.

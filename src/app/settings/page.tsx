@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { CloudSyncPanel } from "@/components/CloudSyncPanel";
 import { useAppStore } from "@/lib/store";
 
 export default function SettingsPage() {
@@ -11,6 +12,7 @@ export default function SettingsPage() {
   const exportState = useAppStore((s) => s.exportState);
   const importState = useAppStore((s) => s.importState);
   const resetAll = useAppStore((s) => s.resetAll);
+  const syncId = useAppStore((s) => s.syncId);
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -44,8 +46,14 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <header>
         <h1 className="font-display text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-ink-soft">Everything lives in this browser. Nothing is sent anywhere.</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          {syncId
+            ? "Your progress lives in this browser and is backed up to the cloud under your private sync code."
+            : "Your progress lives in this browser. Turn on cloud sync to carry it between devices."}
+        </p>
       </header>
+
+      <CloudSyncPanel />
 
       <section className="rounded-xl border border-line bg-card p-5 shadow-card">
         <h2 className="font-display font-semibold">Exam date</h2>
@@ -70,9 +78,9 @@ export default function SettingsPage() {
       </section>
 
       <section className="rounded-xl border border-line bg-card p-5 shadow-card">
-        <h2 className="font-display font-semibold">Move between devices</h2>
+        <h2 className="font-display font-semibold">Manual backup</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Export downloads a JSON file of your progress; import reads one back. That’s the whole sync story — no accounts, no server.
+          Export downloads a JSON file of your progress; import reads one back. Handy for a keepsake backup or moving without cloud sync.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button onClick={download} className="rounded-lg bg-ink px-4 py-2.5 font-display font-semibold text-white shadow-card">
@@ -127,8 +135,9 @@ export default function SettingsPage() {
       </section>
 
       <p className="text-xs text-ink-faint">
-        Privacy: no accounts, no analytics, no cookies, no telemetry. Your progress exists only in this browser’s localStorage (and any
-        export files you download). <Link href="/" className="text-marker underline">Back to the board</Link>
+        Privacy: no accounts, no analytics, no cookies, no telemetry. Your progress lives in this browser. If you turn on cloud sync, only
+        your study progress (boxes, XP, streak, badges, exam date) is stored under your private sync code — no name, no email, nothing that
+        identifies you. <Link href="/" className="text-marker underline">Back to the board</Link>
       </p>
     </div>
   );

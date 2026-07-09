@@ -28,7 +28,16 @@ Vercel is connected to this repository. Merging a pull request into `main` deplo
 
 ## Moving progress between devices
 
-Progress lives in each browser's localStorage. To move it: **Settings → Export progress** on device A (downloads a JSON file), then **Settings → Import progress** on device B.
+Two ways:
+
+- **Cloud sync (seamless).** In **Settings → Cloud sync**, tap **Turn on cloud sync**. You get a private *sync code*. On your other device, open the same page, choose **Already have a sync code?**, and enter it. After that both devices stay in step automatically — study on your phone, open your laptop, pick up where you left off. There are no accounts: the sync code itself is the only key to your data, so keep it private (and save it somewhere, since it can't be recovered if lost).
+- **Manual backup.** **Settings → Export progress** downloads a JSON file; **Import progress** reads one back. Good for a keepsake backup or moving without cloud sync.
+
+### How cloud sync is wired
+
+Progress is stored in a single locked-down table (`sprint_sync`) in a Supabase project. Row-Level Security denies all direct table access; the app can only call two `SECURITY DEFINER` functions (`sprint_pull` / `sprint_push`), each of which requires the exact secret sync code. Only your study progress is stored (Leitner boxes, XP, streak, badges, exam date) — no name, no email, nothing that identifies you.
+
+The Supabase URL and **publishable** key are baked into the app as defaults. A publishable key is designed to be sent to browsers and is safe to expose; the real protection is your sync code plus RLS. To point the app at a different Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as environment variables in Vercel (Project → Settings → Environment Variables) and redeploy.
 
 ## Project map
 
