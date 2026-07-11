@@ -2,8 +2,14 @@ import type { Box, MasteryState, QuestionProgress } from "./types";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Days until the next review, per Leitner box. Box 1 = same session. */
-export const BOX_INTERVAL_DAYS: Record<Box, number> = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 21 };
+/**
+ * Days until the next review, per Leitner box. Box 1 = same session.
+ * Tuned for exam prep: this schedule lets a well-known question reach
+ * "Mastered" in ~3 weeks of correct answers. (A longer 0/1/3/7/21 curve is
+ * better for years-out retention but leaves mastery ~8 weeks away, which
+ * reads as "nothing is happening" during a real study run.)
+ */
+export const BOX_INTERVAL_DAYS: Record<Box, number> = { 1: 0, 2: 1, 3: 2, 4: 4, 5: 7 };
 
 export function newProgress(): QuestionProgress {
   return {

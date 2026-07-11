@@ -192,3 +192,13 @@ The initial build stored everything in localStorage only. Follow-up request: syn
 ## Note on the Vercel 404
 
 The `404: NOT_FOUND` the user saw at `psm-sprint.vercel.app` is a Vercel deploy/config issue, not a code problem — PR #1 is merged into `main`, and `main` builds cleanly (`npm run build` passes here). Most likely the production deployment failed or didn't trigger on the first-ever code merge, or needs a redeploy. Resolution is in the Vercel dashboard (Deployments tab → check the latest build's status/logs; Redeploy if needed), which I can't access from here.
+
+---
+
+## Follow-up: content correctness + exam-tuned mastery
+
+**Corrected 4 wrong answer keys.** The suspect-answer questions with an *unambiguous* 2020 answer now key the correct option (via `review_overrides.json`, so the pipeline stays reproducible): q-009→C, q-062→B, q-084→A, q-132→B. The app now grades and rewards the right answer, with a badge that explains the dump's error ("Answer corrected. The braindump keyed X…"). q-129 is a structurally broken "choose all" question, so its key is left as-is with a note that only the Sprint Retrospective is actually required. Gate A still passes (181 single / 71 multi unchanged — all four corrections are single→single). Deliberately did **not** re-key questions where the correct answer is genuinely debatable — a confidently-wrong "correction" is worse for prep than a disclaimed original.
+
+**Retuned Leitner intervals for exam prep.** The original 0/1/3/7/21-day boxes meant mastering one question took **~53 days** of perfect answers — so "nothing is ever Mastered" during a real study run (this is what the user noticed; the engine was correct, the pacing was for a years-out horizon). Changed to **0/1/2/4/7**, which brings mastery to ~21 days while keeping genuine spacing and the "two box-5 corrects on separate days" anti-luck rule. Learning→Familiar still move immediately; Mastered is the multi-week payoff. Updated the Leitner unit tests accordingly.
+
+**Added official sources** in Settings: links to the 2020 Scrum Guide and the free Scrum.org "Scrum Open" assessment — ground truth for any question/badge disagreement and the best readiness gauge.

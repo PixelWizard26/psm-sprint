@@ -106,6 +106,28 @@ export default function SettingsPage() {
       </section>
 
       <section className="rounded-xl border border-line bg-card p-5 shadow-card">
+        <h2 className="font-display font-semibold">Official sources</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          This bank is a third-party dump. When a question and its badge disagree, these are the ground truth — and the Scrum Open is the
+          best free gauge of exam readiness.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm">
+          <li>
+            <a href="https://scrumguides.org/scrum-guide.html" target="_blank" rel="noopener noreferrer" className="font-medium text-marker underline">
+              The 2020 Scrum Guide →
+            </a>
+            <span className="text-ink-soft"> — the ~13-page source of truth the exam tests.</span>
+          </li>
+          <li>
+            <a href="https://www.scrum.org/open-assessments/scrum-open" target="_blank" rel="noopener noreferrer" className="font-medium text-marker underline">
+              Scrum Open assessment →
+            </a>
+            <span className="text-ink-soft"> — free, unlimited, official practice questions from Scrum.org.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section className="rounded-xl border border-line bg-card p-5 shadow-card">
         <h2 className="font-display font-semibold">Start over</h2>
         <p className="mt-1 text-sm text-ink-soft">Wipes all progress, XP, streaks, and badges from this browser. Export first if in doubt.</p>
         {confirmReset ? (
