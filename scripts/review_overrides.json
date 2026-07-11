@@ -1,27 +1,35 @@
 {
   "q-009": {
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'All of the above', but the Sprint Review inspects the Sprint's outcome (option C); the Scrum process and engineering practices belong in the Sprint Retrospective — the near-identical q-047 keys exactly that."
+    "correct": ["C"],
+    "selectType": "single",
+    "reviewFlag": "Answer corrected. The braindump keyed 'All of the above', but the Sprint Review inspects the Sprint's outcome (option C) — the Scrum process and engineering practices are Sprint Retrospective topics. Its near-identical twin q-047 keys the same corrected answer."
   },
   "q-062": {
     "topic": "Scaling & Misc",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys A (each Developer picks a component), but Scrum favors teams delivering functionality end-to-end (option B) — the same bank keys that answer in q-250."
+    "correct": ["B"],
+    "selectType": "single",
+    "reviewFlag": "Answer corrected. The braindump keyed A (each Developer picks a component), but Scrum favors teams that build functionality end-to-end (option B) — the same bank keys that answer in q-250."
   },
   "q-084": {
     "topic": "Scrum Team & Accountabilities",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'At the Sprint Planning event', but per the 2020 Guide the entire Scrum Team is accountable for creating value every Sprint — 'never' an individual moment (option A)."
+    "correct": ["A"],
+    "selectType": "single",
+    "reviewFlag": "Answer corrected. The braindump keyed 'At the Sprint Planning event', but per the 2020 Guide the entire Scrum Team is accountable for creating value every Sprint — there is no moment an individual becomes accountable (option A: 'Never...')."
   },
   "q-129": {
     "topic": "Scrum Theory & Empiricism",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys Sprint Retrospective AND Release planning, but Release planning is not required by Scrum — only the Sprint Retrospective (option A) is."
+    "reviewFlag": "Flawed question — answer left as the dump keyed it. It says 'choose all that apply' and keys Sprint Retrospective AND Release planning, but only the Sprint Retrospective (A) is required by Scrum; Release planning is not. On the real exam, only the Retrospective would be correct here."
   },
   "q-132": {
     "topic": "Daily Scrum",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'The Scrum Team', but the 2020 Guide says the Daily Scrum is an event for the Developers; the PO and SM attend only when working on Sprint Backlog items."
+    "correct": ["B"],
+    "selectType": "single",
+    "reviewFlag": "Answer corrected. The braindump keyed 'The Scrum Team', but the 2020 Guide makes the Daily Scrum an event for the Developers (option B); the Product Owner and Scrum Master attend only when actively working on Sprint Backlog items."
   },
 
   "q-003": { "topic": "Product Backlog" },

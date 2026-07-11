@@ -284,13 +284,13 @@
       }
     ],
     "correct": [
-      "D"
+      "C"
     ],
     "selectType": "single",
     "explanation": "All of the above topics should be discussed in the Sprint Review, as stated in [4]: \"The purpose of this meeting is to inspect what was delivered during this sprint and adapt what we want to deliver next. This means we will discuss three things: What did we do this sprint? How did we do it? What do we want to do next?\"",
     "topic": "Sprint Review",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'All of the above', but the Sprint Review inspects the Sprint's outcome (option C); the Scrum process and engineering practices belong in the Sprint Retrospective — the near-identical q-047 keys exactly that."
+    "reviewFlag": "Answer corrected. The braindump keyed 'All of the above', but the Sprint Review inspects the Sprint's outcome (option C) — the Scrum process and engineering practices are Sprint Retrospective topics. Its near-identical twin q-047 keys the same corrected answer."
   },
   {
     "id": "q-010",
@@ -2042,13 +2042,13 @@
       }
     ],
     "correct": [
-      "A"
+      "B"
     ],
     "selectType": "single",
     "explanation": "According to the Scrum Guide, the best approach for Scrum Teams in order to produce valuable Increments is to have each Developer work on the component where they feel that they can contribute. This means that the Developers can self-organize and collaborate effectively to deliver a valuable Increment that meets the Definition of Done and the Sprint Goal. The other options are not valid approaches, as they either imply that the Developers work in silos or rely on external people (such as developing functionality from beginning to end, working on an independent set of components, or working only as an independent layer of the system).",
     "topic": "Scaling & Misc",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys A (each Developer picks a component), but Scrum favors teams delivering functionality end-to-end (option B) — the same bank keys that answer in q-250."
+    "reviewFlag": "Answer corrected. The braindump keyed A (each Developer picks a component), but Scrum favors teams that build functionality end-to-end (option B) — the same bank keys that answer in q-250."
   },
   {
     "id": "q-063",
@@ -2741,13 +2741,13 @@
       }
     ],
     "correct": [
-      "B"
+      "A"
     ],
     "selectType": "single",
     "explanation": "According to the Scrum Guide, a Developer becomes accountable for the value of a Product Backlog item selected for the Sprint at the Sprint Planning event. This is when the Developers select items from the Product Backlog that they can commit to complete within a Sprint. The Developers are then responsible for creating a valuable Increment that meets the Definition of Done and the Sprint Goal. The other options are not valid, as they either imply that Developers are not accountable for value (such as never or whenever), or that they become accountable at a different time (such as during the Daily Scrum).",
     "topic": "Scrum Team & Accountabilities",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'At the Sprint Planning event', but per the 2020 Guide the entire Scrum Team is accountable for creating value every Sprint — 'never' an individual moment (option A)."
+    "reviewFlag": "Answer corrected. The braindump keyed 'At the Sprint Planning event', but per the 2020 Guide the entire Scrum Team is accountable for creating value every Sprint — there is no moment an individual becomes accountable (option A: 'Never...')."
   },
   {
     "id": "q-085",
@@ -4178,7 +4178,7 @@
     "explanation": "Explanation of Correct Answer: According to the Scrum Guide1, the only required events in",
     "topic": "Scrum Theory & Empiricism",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys Sprint Retrospective AND Release planning, but Release planning is not required by Scrum — only the Sprint Retrospective (option A) is."
+    "reviewFlag": "Flawed question — answer left as the dump keyed it. It says 'choose all that apply' and keys Sprint Retrospective AND Release planning, but only the Sprint Retrospective (A) is required by Scrum; Release planning is not. On the real exam, only the Retrospective would be correct here."
   },
   {
     "id": "q-130",
@@ -4269,13 +4269,13 @@
       }
     ],
     "correct": [
-      "D"
+      "B"
     ],
     "selectType": "single",
     "explanation": "According to the Scrum Guide1, the Daily Scrum is an event for the Developers of the Scrum Team. The purpose of the Daily Scrum is to inspect progress toward the Sprint Goal and adapt the Sprint Backlog as necessary, adjusting the upcoming planned work. The Scrum Master and Product Owner may attend as observers, but only if it is useful for the Developers.",
     "topic": "Daily Scrum",
     "guideAlignment": "suspect-answer",
-    "reviewFlag": "The dump keys 'The Scrum Team', but the 2020 Guide says the Daily Scrum is an event for the Developers; the PO and SM attend only when working on Sprint Backlog items."
+    "reviewFlag": "Answer corrected. The braindump keyed 'The Scrum Team', but the 2020 Guide makes the Daily Scrum an event for the Developers (option B); the Product Owner and Scrum Master attend only when actively working on Sprint Backlog items."
   },
   {
     "id": "q-133",

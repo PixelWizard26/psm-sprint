@@ -27,15 +27,15 @@ describe("Leitner promotion and demotion", () => {
     expect(next.everWrong).toBe(true);
   });
 
-  it("caps at box 5 and schedules the 21-day interval", () => {
+  it("caps at box 5 and schedules the box-5 interval", () => {
     let p = newProgress();
     for (let i = 0; i < 5; i++) p = applyAnswer(p, true, T0 + i * DAY_MS * 30).next;
     expect(p.box).toBe(5);
-    expect(p.dueAt).toBe(T0 + 4 * DAY_MS * 30 + 21 * DAY_MS);
+    expect(p.dueAt).toBe(T0 + 4 * DAY_MS * 30 + BOX_INTERVAL_DAYS[5] * DAY_MS);
   });
 
-  it("uses the interval schedule 0/1/3/7/21 days", () => {
-    expect(BOX_INTERVAL_DAYS).toEqual({ 1: 0, 2: 1, 3: 3, 4: 7, 5: 21 });
+  it("uses the exam-tuned interval schedule 0/1/2/4/7 days", () => {
+    expect(BOX_INTERVAL_DAYS).toEqual({ 1: 0, 2: 1, 3: 2, 4: 4, 5: 7 });
     const { next } = applyAnswer(newProgress(), true, T0);
     expect(next.dueAt).toBe(T0 + 1 * DAY_MS); // box 2 -> +1 day
   });
