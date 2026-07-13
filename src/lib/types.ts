@@ -20,18 +20,17 @@ export interface Question {
   reviewFlag: string | null;
 }
 
-export type Box = 1 | 2 | 3 | 4 | 5;
-
 export type MasteryState = "new" | "learning" | "familiar" | "mastered";
 
 export interface QuestionProgress {
-  box: Box;
+  /** discrete mastery streak: 0/1/2, +1 on correct, -1 on wrong. 2 = mastered. */
+  level: number;
+  /** days until recall probability decays to ~37% (e^-1) — scheduling signal only, independent of level */
+  stability: number;
+  /** epoch ms of the last time this was answered, null if never */
+  lastReviewedAt: number | null;
   attempts: number;
   correct: number;
-  /** epoch ms when this question is next due for review */
-  dueAt: number;
-  /** ISO dates (YYYY-MM-DD) of distinct days answered correctly while in box 5 */
-  box5CorrectDates: string[];
   /** ISO date mastery was achieved, null if not (or lost again) */
   masteredAt: string | null;
   /** ever answered wrong, at any point */
@@ -55,7 +54,8 @@ export interface StreakState {
 
 export interface AnswerEvents {
   correct: boolean;
-  promoted: boolean;
+  /** a genuinely effortful retrieval — recall probability had decayed below ~50% at test time */
+  effortfulRecall: boolean;
   newlyMastered: boolean;
   firstTry: boolean;
   xpGained: number;

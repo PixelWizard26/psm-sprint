@@ -1,4 +1,4 @@
-import { isDue } from "./leitner";
+import { isDue, recallProbability } from "./recall";
 import type { Question, QuestionProgress } from "./types";
 
 export const SESSION_SIZE = 10;
@@ -55,16 +55,18 @@ export function buildSession(questions: Question[], progress: ProgressMap, now: 
     }
   };
 
-  const due = questions
-    .filter((q) => isDue(progress[q.id], now))
-    .sort((a, b) => (progress[a.id]?.dueAt ?? 0) - (progress[b.id]?.dueAt ?? 0));
+  // Lowest recall probability (most likely already forgotten) comes first.
+  const byRecallAsc = (a: Question, b: Question) =>
+    recallProbability(progress[a.id], now) - recallProbability(progress[b.id], now);
+
+  const due = questions.filter((q) => isDue(progress[q.id], now)).sort(byRecallAsc);
   take(due, MAX_DUE);
 
   const weakest = topicAccuracies(questions, progress)[0];
   if (weakest && weakest.accuracy < WEAK_TOPIC_THRESHOLD) {
     const weak = questions
       .filter((q) => q.topic === weakest.topic && (progress[q.id]?.attempts ?? 0) > 0)
-      .sort((a, b) => (progress[a.id]?.dueAt ?? 0) - (progress[b.id]?.dueAt ?? 0));
+      .sort(byRecallAsc);
     take(weak, MAX_WEAK);
   }
 
@@ -72,11 +74,9 @@ export function buildSession(questions: Question[], progress: ProgressMap, now: 
   take(fresh, size);
 
   // Bucket ran dry (e.g. everything already seen): fill with remaining due,
-  // then whatever was reviewed longest ago.
+  // then whatever is most likely forgotten.
   take(due, size);
-  const rest = questions
-    .filter((q) => (progress[q.id]?.attempts ?? 0) > 0)
-    .sort((a, b) => (progress[a.id]?.dueAt ?? 0) - (progress[b.id]?.dueAt ?? 0));
+  const rest = questions.filter((q) => (progress[q.id]?.attempts ?? 0) > 0).sort(byRecallAsc);
   take(rest, size);
 
   return out;

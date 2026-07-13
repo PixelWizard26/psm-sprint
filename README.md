@@ -1,6 +1,6 @@
 # Sprint — PSM-I exam mastery app
 
-A private study app that teaches the 252-question PSM-I question bank until you actually know it: spaced repetition (Leitner boxes), escalating question formats, a realistic 80-question mock exam, and 2020-Scrum-Guide corrections pinned to every outdated question.
+A private study app that teaches the 252-question PSM-I question bank until you actually know it: adaptive spaced repetition (a mastery-level streak + a forgetting-curve scheduler), escalating question formats, a realistic 80-question mock exam, and 2020-Scrum-Guide corrections pinned to every outdated question.
 
 Everything is stored in your own browser. No accounts, no server, no analytics.
 
@@ -35,7 +35,7 @@ Two ways:
 
 ### How cloud sync is wired
 
-Progress is stored in a single locked-down table (`sprint_sync`) in a Supabase project. Row-Level Security denies all direct table access; the app can only call two `SECURITY DEFINER` functions (`sprint_pull` / `sprint_push`), each of which requires the exact secret sync code. Only your study progress is stored (Leitner boxes, XP, streak, badges, exam date) — no name, no email, nothing that identifies you.
+Progress is stored in a single locked-down table (`sprint_sync`) in a Supabase project. Row-Level Security denies all direct table access; the app can only call two `SECURITY DEFINER` functions (`sprint_pull` / `sprint_push`), each of which requires the exact secret sync code. Only your study progress is stored (mastery levels, XP, streak, badges, exam date) — no name, no email, nothing that identifies you.
 
 The Supabase URL and **publishable** key are baked into the app as defaults. A publishable key is designed to be sent to browsers and is safe to expose; the real protection is your sync code plus RLS. To point the app at a different Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as environment variables in Vercel (Project → Settings → Environment Variables) and redeploy.
 
@@ -49,7 +49,7 @@ The Supabase URL and **publishable** key are baked into the app as defaults. A p
 | `scripts/parse_pdf.py` | rebuilds `questions.json` from the PDF text |
 | `scripts/verify_parse.py` | checks the parse against known facts (252/181/71 etc.) |
 | `scripts/review_overrides.json` | hand-review results: suspect answers, topic fixes |
-| `src/lib/` | the learning engine: Leitner boxes, grading, XP, streaks, sessions |
+| `src/lib/` | the learning engine: recall (level + forgetting curve), grading, XP, streaks, sessions |
 | `src/app/` | the pages: board, learn, flashcards, exam, drill, browse, settings |
 | `tests/` | unit tests (`npx vitest run`) |
 | `e2e/` | browser smoke test (`npx playwright test`) |

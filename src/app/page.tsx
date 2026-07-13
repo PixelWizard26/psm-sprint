@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Burndown, MasteryDonut, TopicBars } from "@/components/charts";
 import { BADGES } from "@/lib/badges";
-import { isDue, masteryState } from "@/lib/leitner";
+import { isDue, masteryState } from "@/lib/recall";
 import { questions } from "@/lib/questions";
 import { topicAccuracies, weakTopics } from "@/lib/session";
 import { useAppStore } from "@/lib/store";

@@ -202,3 +202,18 @@ The `404: NOT_FOUND` the user saw at `psm-sprint.vercel.app` is a Vercel deploy/
 **Retuned Leitner intervals for exam prep.** The original 0/1/3/7/21-day boxes meant mastering one question took **~53 days** of perfect answers — so "nothing is ever Mastered" during a real study run (this is what the user noticed; the engine was correct, the pacing was for a years-out horizon). Changed to **0/1/2/4/7**, which brings mastery to ~21 days while keeping genuine spacing and the "two box-5 corrects on separate days" anti-luck rule. Learning→Familiar still move immediately; Mastered is the multi-week payoff. Updated the Leitner unit tests accordingly.
 
 **Added official sources** in Settings: links to the 2020 Scrum Guide and the free Scrum.org "Scrum Open" assessment — ground truth for any question/badge disagreement and the best readiness gauge.
+
+---
+
+## Follow-up: replaced the mastery engine (study-app-builder skill)
+
+Swapped the Leitner-box engine for the two-signal recall engine described in the study-app-builder skill:
+
+- **Mastery level** — a discrete 0/1/2 streak. Correct +1 (cap 2), wrong −1 (floor 0). **Mastered = level 2 (two correct in a row), same session allowed.** A miss drops one step and clears mastery (re-earn with a fresh streak) rather than obliterating progress. Drives the donut, the "mastered" badge, and the redemption badge. `masteryState`: new (0 attempts) / learning (level 0) / familiar (level 1) / mastered (level 2) — so a single correct answer immediately shows as *Familiar* (the movement the user wasn't seeing before).
+- **Stability** — a continuous forgetting-curve estimate (`recallProbability = e^(−daysElapsed/stability)`), used *only* to schedule when an item resurfaces (`isDue` when recall < 0.7). Independent of mastery: a mastered item can still come back for review.
+- **XP**: the box-promotion bonus became an **effortful-recall** bonus (+20 for recalling something whose recall probability had decayed below 50% — the retrieval that actually builds memory).
+- **Formats** now key off `masteryState` (new→recognition, learning→full, familiar→reverse/hidden-count, mastered→recall) instead of a box number.
+- **Migration**: persisted progress and cloud/export payloads bumped to **v2**; a migrator converts old Leitner entries (box → level, seeds stability/lastReviewedAt) so existing progress and mastery survive. Verified in-browser: an old box-5 mastered item migrates to level 2 with `masteredAt` intact; a single correct answer moves a fresh item to level 1.
+- Files: new `src/lib/recall.ts` (replaces `leitner.ts`); updated `types.ts`, `xp.ts`, `session.ts`, `format.ts`, `store.ts`, `QuestionPlayer.tsx`, the learn recap, and all consumers. Tests: `recall.test.ts` replaces `leitner.test.ts`; `xp`/`session`/`format` tests updated. **60 unit tests pass**, build + lint clean, smoke test green.
+
+This also resolves the earlier "nothing reaches Mastered" problem at its root — mastery is now two good answers away, not a ~3-week box climb.

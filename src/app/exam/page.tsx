@@ -95,7 +95,7 @@ export default function ExamPage() {
           <li><strong className="font-util">{EXAM_MINUTES}</strong> minutes on the clock — it submits itself at zero</li>
           <li><strong className="font-util">{Math.round(PASS_MARK * 100)}%</strong> to pass ({Math.ceil(EXAM_SIZE * PASS_MARK)} correct) — the real PSM-I bar</li>
           <li>No feedback until the end. Flag anything to revisit.</li>
-          <li>Doesn’t touch your Leitner boxes — this is a measurement, not practice.</li>
+          <li>Doesn’t touch your mastery progress — this is a measurement, not practice.</li>
         </ul>
         <button onClick={start} className="w-full rounded-xl bg-primary px-5 py-4 font-display text-lg font-semibold text-on-primary shadow-card">
           Start the clock

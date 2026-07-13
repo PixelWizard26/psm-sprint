@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { earnedBadges } from "./badges";
-import { applyAnswer, isoDate, newProgress } from "./leitner";
+import { applyAnswer, INITIAL_STABILITY, isoDate, newProgress } from "./recall";
 import { questions } from "./questions";
 import { initialStreak, recordStudyDay } from "./streak";
 import { canonicalCode, cloudPull, cloudPush, generateSyncCode } from "./sync";
@@ -62,10 +62,41 @@ interface AppState extends PersistedState {
   disconnectCloudSync: () => void;
 }
 
-const EXPORT_VERSION = 1;
+// v2 introduced the recall engine (level/stability) in place of Leitner boxes.
+const EXPORT_VERSION = 2;
 
 function initialSyncable(): SyncableData {
   return { progress: {}, xp: 0, streak: initialStreak(), badges: {}, examDate: null, mockExams: [] };
+}
+
+/** Convert a possibly-old (Leitner-box) progress entry to the recall shape. */
+function migrateProgressEntry(old: Record<string, unknown>, now: number): QuestionProgress {
+  if (typeof old.level === "number") return old as unknown as QuestionProgress; // already v2
+  const box = typeof old.box === "number" ? old.box : 1;
+  const hadMastered = typeof old.masteredAt === "string" && old.masteredAt !== null;
+  const level = hadMastered || box >= 5 ? 2 : box >= 3 ? 1 : 0;
+  return {
+    level,
+    stability: INITIAL_STABILITY * (level + 1),
+    lastReviewedAt: now,
+    attempts: (old.attempts as number) ?? 0,
+    correct: (old.correct as number) ?? 0,
+    masteredAt: level >= 2 ? ((old.masteredAt as string) ?? null) : null,
+    everWrong: (old.everWrong as boolean) ?? false,
+    firstTryCorrect: (old.firstTryCorrect as boolean | null) ?? null,
+    masteredAfterFailure: (old.masteredAfterFailure as boolean) ?? false,
+  };
+}
+
+function migrateProgressMap(
+  m: Record<string, unknown> | undefined,
+  now: number,
+): Record<string, QuestionProgress> {
+  const out: Record<string, QuestionProgress> = {};
+  for (const [id, entry] of Object.entries(m ?? {})) {
+    if (entry && typeof entry === "object") out[id] = migrateProgressEntry(entry as Record<string, unknown>, now);
+  }
+  return out;
 }
 
 interface CloudPayload extends SyncableData {
@@ -88,7 +119,8 @@ function cloudPayloadOf(s: PersistedState): CloudPayload {
 
 function syncableFromPayload(p: CloudPayload): SyncableData {
   return {
-    progress: p.progress ?? {},
+    // Accepts a v1 (Leitner) payload too and migrates its progress on the way in.
+    progress: migrateProgressMap(p.progress as Record<string, unknown> | undefined, Date.now()),
     xp: p.xp ?? 0,
     streak: p.streak ?? initialStreak(),
     badges: p.badges ?? {},
@@ -98,10 +130,11 @@ function syncableFromPayload(p: CloudPayload): SyncableData {
 }
 
 function isCloudPayload(p: unknown): p is CloudPayload {
+  const v = (p as CloudPayload | null)?.version;
   return (
     typeof p === "object" &&
     p !== null &&
-    (p as CloudPayload).version === EXPORT_VERSION &&
+    (v === 1 || v === EXPORT_VERSION) &&
     typeof (p as CloudPayload).xp === "number" &&
     typeof (p as CloudPayload).progress === "object"
   );
@@ -122,9 +155,9 @@ export const useAppStore = create<AppState>()(
       recordAnswer: (questionId, wasCorrect, now = Date.now()) => {
         const state = get();
         const prev = state.progress[questionId] ?? newProgress();
-        const { next, promoted, newlyMastered } = applyAnswer(prev, wasCorrect, now);
+        const { next, newlyMastered, effortfulRecall } = applyAnswer(prev, wasCorrect, now);
         const firstTry = prev.attempts === 0 && wasCorrect;
-        const xpGained = answerXp({ correct: wasCorrect, firstTry, promoted: wasCorrect && promoted, newlyMastered });
+        const xpGained = answerXp({ correct: wasCorrect, firstTry, effortfulRecall, newlyMastered });
 
         const beforeLevel = levelForXp(state.xp);
         const xp = state.xp + xpGained;
@@ -145,7 +178,7 @@ export const useAppStore = create<AppState>()(
         }
 
         set({ progress, xp, streak, badges, localUpdatedAt: Date.now() });
-        return { correct: wasCorrect, promoted: wasCorrect && promoted, newlyMastered, firstTry, xpGained, levelUp, newBadges };
+        return { correct: wasCorrect, effortfulRecall, newlyMastered, firstTry, xpGained, levelUp, newBadges };
       },
 
       recordMockExam: (record) => {
@@ -179,11 +212,13 @@ export const useAppStore = create<AppState>()(
         try {
           const data = JSON.parse(json);
           if (typeof data !== "object" || data === null) return { ok: false, error: "That file isn't a Sprint export." };
-          if (data.version !== EXPORT_VERSION) return { ok: false, error: `Unsupported export version (${data.version}). Expected ${EXPORT_VERSION}.` };
+          if (data.version !== 1 && data.version !== EXPORT_VERSION) {
+            return { ok: false, error: `Unsupported export version (${data.version}). Expected ${EXPORT_VERSION}.` };
+          }
           if (typeof data.xp !== "number" || typeof data.progress !== "object") {
             return { ok: false, error: "The file is missing progress data. Pick a file created by Export progress." };
           }
-          set({ ...syncableFromPayload({ ...data, version: EXPORT_VERSION, localUpdatedAt: Date.now() }), localUpdatedAt: Date.now() });
+          set({ ...syncableFromPayload(data as CloudPayload), localUpdatedAt: Date.now() });
           return { ok: true };
         } catch {
           return { ok: false, error: "Couldn't read that file as JSON. Pick a file created by Export progress." };
@@ -261,6 +296,16 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "psm-sprint-v1",
+      version: EXPORT_VERSION,
+      // Convert progress saved under the old Leitner-box engine (v1) into the
+      // recall engine's level/stability shape, so existing progress survives.
+      migrate: (persisted, version) => {
+        const p = persisted as Partial<PersistedState> | undefined;
+        if (p && version < 2 && p.progress) {
+          p.progress = migrateProgressMap(p.progress as Record<string, unknown>, Date.now());
+        }
+        return p as PersistedState;
+      },
       partialize: (s) => ({
         progress: s.progress,
         xp: s.xp,
