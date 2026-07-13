@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { StickyNote } from "@/components/StickyNote";
 import { stripChooseHint } from "@/lib/format";
-import { isDue } from "@/lib/leitner";
+import { isDue } from "@/lib/recall";
 import { questions } from "@/lib/questions";
 import { useAppStore } from "@/lib/store";
 import type { Question } from "@/lib/types";

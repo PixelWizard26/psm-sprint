@@ -1,22 +1,25 @@
 export const XP_CORRECT = 10;
 export const XP_FIRST_TRY_BONUS = 5;
-export const XP_PROMOTION = 25;
+/** Bonus for recalling something you were about to forget (recall probability
+ *  below ~50% at test time) — rewards the effortful retrieval the testing
+ *  effect says actually builds memory, not just any correct tap. */
+export const XP_EFFORTFUL_RECALL = 20;
 export const XP_MASTERY = 100;
 
 export interface AnswerXpInput {
   correct: boolean;
   firstTry: boolean;
-  promoted: boolean;
+  effortfulRecall: boolean;
   newlyMastered: boolean;
 }
 
 /** Wrong answers cost nothing — this is a place to learn, not to be fined. */
-export function answerXp({ correct, firstTry, promoted, newlyMastered }: AnswerXpInput): number {
+export function answerXp({ correct, firstTry, effortfulRecall, newlyMastered }: AnswerXpInput): number {
   if (!correct) return 0;
   return (
     XP_CORRECT +
     (firstTry ? XP_FIRST_TRY_BONUS : 0) +
-    (promoted ? XP_PROMOTION : 0) +
+    (effortfulRecall ? XP_EFFORTFUL_RECALL : 0) +
     (newlyMastered ? XP_MASTERY : 0)
   );
 }

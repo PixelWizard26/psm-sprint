@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { StickyNote } from "@/components/StickyNote";
-import { masteryState } from "@/lib/leitner";
+import { masteryState } from "@/lib/recall";
 import { activeTopics, questions } from "@/lib/questions";
 import { useAppStore } from "@/lib/store";
 import type { MasteryState } from "@/lib/types";

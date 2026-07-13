@@ -48,19 +48,21 @@ function Recap({ results, onAgain }: { results: PlayerResult[]; onAgain: () => v
   const progress = useAppStore((s) => s.progress);
   const xpTotal = results.reduce((s, r) => s + r.xpGained, 0);
   const correct = results.filter((r) => r.correct).length;
-  const promotions = results.filter((r) => r.correct && r.promoted).length;
-  const masteries = results.filter((r) => r.newlyMastered).length;
-  const demotions = results.filter((r) => !r.correct && r.box > 1).length;
+  // forward motion: correct answers on questions not already mastered
+  const advanced = results.filter((r) => r.correct && r.state !== "mastered").length;
+  // setbacks: a miss on something you'd already got familiar with or mastered
+  const setbacks = results.filter((r) => !r.correct && (r.state === "familiar" || r.state === "mastered")).length;
 
   const weak = weakTopics(questions, progress);
   const focus = weak[0]?.topic ?? null;
 
   // The single wrong answer most worth re-reading: prefer one whose card
-  // carries a Guide flag (there's extra learning on it), else the one that
-  // fell furthest.
+  // carries a Guide flag (there's extra learning on it), else the one you'd
+  // climbed furthest on before missing.
+  const stateRank: Record<string, number> = { new: 0, learning: 1, familiar: 2, mastered: 3 };
   const wrong = results.filter((r) => !r.correct);
   const flaggedWrong = wrong.find((r) => questionById.get(r.questionId)?.reviewFlag);
-  const reread = flaggedWrong ?? [...wrong].sort((a, b) => b.box - a.box)[0] ?? null;
+  const reread = flaggedWrong ?? [...wrong].sort((a, b) => stateRank[b.state] - stateRank[a.state])[0] ?? null;
   const rereadQ = reread ? questionById.get(reread.questionId) : null;
 
   return (
@@ -79,7 +81,7 @@ function Recap({ results, onAgain }: { results: PlayerResult[]; onAgain: () => v
         <section className="grid grid-cols-3 gap-2 text-center">
           <Stat label="XP earned" value={`+${xpTotal}`} highlight />
           <Stat label="correct" value={`${correct}/${results.length}`} />
-          <Stat label="mastery moved" value={`${promotions + masteries}↑${demotions > 0 ? ` ${demotions}↓` : ""}`} />
+          <Stat label="mastery moved" value={`${advanced}↑${setbacks > 0 ? ` ${setbacks}↓` : ""}`} />
         </section>
       )}
 

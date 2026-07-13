@@ -1,12 +1,13 @@
-import type { Box, Option, Question } from "./types";
+import type { MasteryState, Option, Question } from "./types";
 
 /**
- * Escalating formats as a question climbs the boxes:
- *   box 1-2  recognition   — trimmed multiple choice (correct + 3 distractors)
- *   box 3    full          — every original option
- *   box 4    reverse       — single-answer: match the answer back to its question
- *            hidden-count  — multi-answer: full options, required count hidden
- *   box 5    recall        — no options; self-graded against the explanation
+ * Escalating formats, tied to mastery state rather than a box number, so the
+ * question hardens as recall climbs:
+ *   new       recognition   — trimmed multiple choice (correct + 3 distractors)
+ *   learning  full          — every original option, no trimming
+ *   familiar  reverse       — single-answer: match the answer back to its question
+ *             hidden-count  — multi-answer: full options, required count hidden
+ *   mastered  recall        — no options; self-graded against the explanation
  */
 export type FormatKind = "recognition" | "full" | "hidden-count" | "reverse" | "recall";
 
@@ -41,8 +42,13 @@ function shuffled<T>(items: T[], rng: () => number): T[] {
 
 const RECOGNITION_TOTAL = 4;
 
-export function formatFor(question: Question, box: Box, allQuestions: Question[], rng: () => number = Math.random): QuestionFormat {
-  if (box <= 2) {
+export function formatFor(
+  question: Question,
+  state: MasteryState,
+  allQuestions: Question[],
+  rng: () => number = Math.random,
+): QuestionFormat {
+  if (state === "new") {
     const correct = question.options.filter((o) => question.correct.includes(o.letter));
     const distractors = shuffled(
       question.options.filter((o) => !question.correct.includes(o.letter)),
@@ -53,11 +59,11 @@ export function formatFor(question: Question, box: Box, allQuestions: Question[]
     return { kind: "recognition", options, showCount: question.selectType === "multi" };
   }
 
-  if (box === 3) {
+  if (state === "learning") {
     return { kind: "full", options: question.options, showCount: question.selectType === "multi" };
   }
 
-  if (box === 4) {
+  if (state === "familiar") {
     if (question.selectType === "multi") {
       return { kind: "hidden-count", options: question.options, showCount: false };
     }
@@ -71,5 +77,6 @@ export function formatFor(question: Question, box: Box, allQuestions: Question[]
     return { kind: "reverse", options: question.options, showCount: false, reverseChoices };
   }
 
+  // mastered — review with the hardest format
   return { kind: "recall", options: question.options, showCount: false };
 }

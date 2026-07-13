@@ -7,16 +7,17 @@ import { StickyNote } from "@/components/StickyNote";
 import { formatFor, stripChooseHint, type QuestionFormat } from "@/lib/format";
 import { gradeAnswer, optionVerdict, type OptionVerdict } from "@/lib/grading";
 import { questions as allQuestions } from "@/lib/questions";
+import { masteryState } from "@/lib/recall";
 import { useAppStore } from "@/lib/store";
-import type { Box, Question } from "@/lib/types";
+import type { MasteryState, Question } from "@/lib/types";
 
 export interface PlayerResult {
   questionId: string;
   correct: boolean;
   xpGained: number;
-  promoted: boolean;
   newlyMastered: boolean;
-  box: Box;
+  /** mastery state the question was shown at, for the recap */
+  state: MasteryState;
 }
 
 interface Props {
@@ -26,12 +27,11 @@ interface Props {
 
 type Phase = "answer" | "think" | "selfcheck" | "reveal";
 
-const BOX_LABEL: Record<Box, string> = {
-  1: "recognition",
-  2: "recognition",
-  3: "full choice",
-  4: "challenge",
-  5: "recall",
+const STATE_LABEL: Record<MasteryState, string> = {
+  new: "recognition",
+  learning: "full choice",
+  familiar: "challenge",
+  mastered: "recall",
 };
 
 export function QuestionPlayer({ queue, onComplete }: Props) {
@@ -49,16 +49,16 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
   const pendingAdvance = useRef(false);
 
   const question = queue[index];
-  // Box is captured when the question is shown, so answering doesn't reshuffle the format.
-  const box = useMemo<Box>(
-    () => (progressMap[question?.id ?? ""]?.box ?? 1) as Box,
+  // State is captured when the question is shown, so answering doesn't reshuffle the format.
+  const state = useMemo<MasteryState>(
+    () => masteryState(progressMap[question?.id ?? ""]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [question?.id],
   );
   const format = useMemo<QuestionFormat>(
-    () => formatFor(question, box, allQuestions),
+    () => formatFor(question, state, allQuestions),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [question?.id, box],
+    [question?.id, state],
   );
   const [phase, setPhase] = useState<Phase>(() => (format.kind === "recall" ? "think" : "answer"));
 
@@ -74,11 +74,11 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
       return;
     }
     const nextQ = queue[index + 1];
-    const nextBox = (progressMap[nextQ.id]?.box ?? 1) as Box;
+    const nextState = masteryState(progressMap[nextQ.id]);
     setIndex(index + 1);
     setSelection([]);
     setXpGained(0);
-    setPhase(formatFor(nextQ, nextBox, allQuestions).kind === "recall" ? "think" : "answer");
+    setPhase(formatFor(nextQ, nextState, allQuestions).kind === "recall" ? "think" : "answer");
   }, [index, queue, finish, progressMap]);
 
   const commit = useCallback(
@@ -88,9 +88,8 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
         questionId: question.id,
         correct,
         xpGained: o.xpGained,
-        promoted: o.promoted,
         newlyMastered: o.newlyMastered,
-        box,
+        state,
       });
       setWasCorrect(correct);
       setXpGained(o.xpGained);
@@ -104,7 +103,7 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
         setPhase("reveal");
       }
     },
-    [question, recordAnswer, box, advance],
+    [question, recordAnswer, state, advance],
   );
 
   const submit = useCallback(() => {
@@ -176,7 +175,7 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
   return (
     <div className="relative mx-auto max-w-2xl">
       <div className="mb-3 font-util text-xs text-ink-soft">
-        {index + 1} / {queue.length} · {BOX_LABEL[box]}
+        {index + 1} / {queue.length} · {STATE_LABEL[state]}
       </div>
 
       <AnimatePresence mode="wait">
