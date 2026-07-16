@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { Burndown, MasteryDonut, TopicBars } from "@/components/charts";
+import { LevelBadge } from "@/components/LevelBadge";
 import { BADGES } from "@/lib/badges";
 import { isDue, masteryState } from "@/lib/recall";
 import { questions } from "@/lib/questions";
 import { topicAccuracies, weakTopics } from "@/lib/session";
 import { useAppStore } from "@/lib/store";
-import { levelForXp } from "@/lib/xp";
+import { LEVELS, levelForXp } from "@/lib/xp";
 
 export default function Dashboard() {
   const hydrated = useAppStore((s) => s.hasHydrated);
@@ -66,12 +67,15 @@ export default function Dashboard() {
               : "252 questions, none started. First session takes 7 minutes."}
           </p>
         </div>
-        <p className="shrink-0 rounded-md border border-line bg-card px-2.5 py-1.5 text-right font-util text-xs text-ink-soft">
-          {level.name}
-          <span className="mt-0.5 block h-1.5 w-24 overflow-hidden rounded-full bg-track">
-            <span className="block h-full rounded-full bg-sticky-deep" style={{ width: `${Math.round(level.progress * 100)}%` }} />
-          </span>
-        </p>
+        <div className="flex shrink-0 items-center gap-2.5 rounded-lg border border-line bg-card px-3 py-2 shadow-card">
+          <LevelBadge index={level.index} size={36} />
+          <div className="text-right">
+            <p className="font-display text-sm font-semibold leading-none">{level.name}</p>
+            <span className="mt-1.5 block h-1.5 w-24 overflow-hidden rounded-full bg-track">
+              <span className="block h-full rounded-full bg-sticky-deep" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+            </span>
+          </div>
+        </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
@@ -113,6 +117,46 @@ export default function Dashboard() {
               desc={weak.length > 0 ? `${weak.length} topic${weak.length === 1 ? "" : "s"} under 70%` : "No weak topics right now"}
             />
             <ModeCard href="/browse" title="Browse" desc="All 252, searchable" />
+          </section>
+
+          {/* Ranks — the full ladder of levels, emblem by emblem */}
+          <section aria-label="Ranks" className="rounded-xl border border-line bg-card p-5 shadow-card">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-lg font-semibold">Ranks</h2>
+              <span className="font-util text-xs text-ink-soft">
+                {level.index + 1} of {LEVELS.length}
+              </span>
+            </div>
+            <ol className="mt-3 space-y-1.5">
+              {LEVELS.map((lvl, i) => {
+                const earned = i <= level.index;
+                const current = i === level.index;
+                return (
+                  <li
+                    key={lvl.name}
+                    className={`flex items-center gap-3 rounded-lg border p-2.5 ${
+                      current ? "border-sticky-deep bg-sticky-pale" : earned ? "border-line" : "border-transparent opacity-60"
+                    }`}
+                  >
+                    <LevelBadge index={i} size={36} lit={earned} current={current} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className={`font-display text-sm font-semibold ${earned ? "" : "text-ink-soft"}`}>{lvl.name}</p>
+                        <span className="shrink-0 font-util text-[11px] text-ink-faint">
+                          {current ? "you are here" : earned ? "reached" : `${lvl.xp.toLocaleString()} XP`}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-ink-soft">{lvl.tagline}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {level.ceiling !== null && (
+              <p className="mt-3 text-center font-util text-xs text-ink-soft">
+                {(level.ceiling - xp).toLocaleString()} XP to {levelForXp(level.ceiling).name}
+              </p>
+            )}
           </section>
 
           {/* Badges — sit under the modes on desktop's left column */}
