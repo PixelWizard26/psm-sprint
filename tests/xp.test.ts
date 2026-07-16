@@ -28,8 +28,10 @@ describe("XP math", () => {
 });
 
 describe("levels", () => {
-  it("uses Scrum vocabulary, Observer through Professional", () => {
-    expect(LEVELS.map((l) => l.name)).toEqual([
+  it("uses Scrum vocabulary and keeps Observer through Professional as the first rungs", () => {
+    // The original six ranks stay put so nobody is renamed or demoted when the
+    // ladder is extended above them.
+    expect(LEVELS.slice(0, 6).map((l) => l.name)).toEqual([
       "Observer",
       "Team Member",
       "Facilitator",
@@ -37,6 +39,17 @@ describe("levels", () => {
       "Scrum Master",
       "Professional",
     ]);
+  });
+
+  it("climbs well beyond Professional so there is always a next rank", () => {
+    expect(LEVELS.length).toBeGreaterThan(6);
+    expect(LEVELS[LEVELS.length - 1].name).toBe("Luminary");
+    // top rung sits near full mastery of the 252-question bank
+    expect(LEVELS[LEVELS.length - 1].xp).toBeGreaterThan(30000);
+  });
+
+  it("every level carries an emblem-ready tagline", () => {
+    for (const l of LEVELS) expect(l.tagline.length).toBeGreaterThan(0);
   });
 
   it("is a rising curve, not linear", () => {
@@ -48,6 +61,9 @@ describe("levels", () => {
     expect(levelForXp(0).name).toBe("Observer");
     expect(levelForXp(299).name).toBe("Observer");
     expect(levelForXp(300).name).toBe("Team Member");
+    expect(levelForXp(7500).name).toBe("Professional");
+    expect(levelForXp(12000).name).toBe("Practitioner");
+    expect(levelForXp(999999).name).toBe("Luminary");
     expect(levelForXp(999999).progress).toBe(1);
   });
 });

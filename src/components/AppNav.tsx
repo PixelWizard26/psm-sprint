@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LevelBadge } from "@/components/LevelBadge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAppStore } from "@/lib/store";
 import { levelForXp } from "@/lib/xp";
@@ -97,7 +98,6 @@ export function Sidebar() {
   const pathname = usePathname();
   const hydrated = useAppStore((s) => s.hasHydrated);
   const xp = useAppStore((s) => s.xp);
-  const streak = useAppStore((s) => s.streak);
   const level = levelForXp(xp);
 
   return (
@@ -127,15 +127,20 @@ export function Sidebar() {
       <div className="mt-auto space-y-3">
         {hydrated && (
           <div className="rounded-xl border border-line bg-card p-3">
-            <div className="flex items-center justify-between">
-              <span className="font-util text-xs text-ink-soft">{level.name}</span>
-              <span className="rounded-md bg-sticky px-1.5 py-0.5 font-util text-[11px] font-semibold text-on-accent">{xp} XP</span>
+            <div className="flex items-center gap-2.5">
+              <LevelBadge index={level.index} size={38} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-sm font-semibold">{level.name}</p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-track">
+                  <div className="h-full rounded-full bg-sticky-deep" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+                </div>
+              </div>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track">
-              <div className="h-full rounded-full bg-sticky-deep" style={{ width: `${Math.round(level.progress * 100)}%` }} />
-            </div>
-            <p className="mt-2 font-util text-[11px] text-ink-faint">
-              streak day {streak.streak} · {streak.freezes} freeze{streak.freezes === 1 ? "" : "s"}
+            <p className="mt-2 flex items-center gap-1.5 font-util text-[11px] text-ink-faint">
+              <span className="rounded bg-sticky px-1.5 py-0.5 font-semibold text-on-accent">{xp} XP</span>
+              <span className="truncate">
+                {level.ceiling !== null ? `${level.ceiling - xp} to ${levelForXp(level.ceiling).name}` : "Top rank reached"}
+              </span>
             </p>
           </div>
         )}
@@ -154,6 +159,7 @@ export function MobileTopBar() {
   const hydrated = useAppStore((s) => s.hasHydrated);
   const xp = useAppStore((s) => s.xp);
   const streak = useAppStore((s) => s.streak);
+  const level = levelForXp(xp);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-board/90 backdrop-blur md:hidden">
@@ -165,6 +171,7 @@ export function MobileTopBar() {
         <div className="flex items-center gap-2">
           {hydrated && (
             <>
+              <LevelBadge index={level.index} size={28} className="!shadow-none" />
               <span className="rounded-md border border-line bg-card px-2 py-1 font-util text-xs text-ink-soft">
                 <span aria-hidden>▸</span> {streak.streak}
               </span>
