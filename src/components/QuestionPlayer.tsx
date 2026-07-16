@@ -9,7 +9,7 @@ import { gradeAnswer, optionVerdict, type OptionVerdict } from "@/lib/grading";
 import { questions as allQuestions } from "@/lib/questions";
 import { masteryState } from "@/lib/recall";
 import { useAppStore } from "@/lib/store";
-import type { MasteryState, Question } from "@/lib/types";
+import type { MasteryState, Question, QuestionProgress } from "@/lib/types";
 
 export interface PlayerResult {
   questionId: string;
@@ -36,15 +36,18 @@ const STATE_LABEL: Record<MasteryState, string> = {
 
 export function QuestionPlayer({ queue, onComplete }: Props) {
   const recordAnswer = useAppStore((s) => s.recordAnswer);
+  const overrideAnswer = useAppStore((s) => s.overrideAnswer);
   const progressMap = useAppStore((s) => s.progress);
   const reduceMotion = useReducedMotion();
 
   const [index, setIndex] = useState(0);
   const [selection, setSelection] = useState<string[]>([]);
   const [wasCorrect, setWasCorrect] = useState(false);
+  const [overridden, setOverridden] = useState(false);
   const [xpGained, setXpGained] = useState(0);
   const [levelUp, setLevelUp] = useState<string | null>(null);
   const resultsRef = useRef<PlayerResult[]>([]);
+  const prevSnapshotRef = useRef<QuestionProgress | undefined>(undefined);
   const doneRef = useRef(false);
   const pendingAdvance = useRef(false);
 
@@ -78,11 +81,14 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
     setIndex(index + 1);
     setSelection([]);
     setXpGained(0);
+    setOverridden(false);
     setPhase(formatFor(nextQ, nextState, allQuestions).kind === "recall" ? "think" : "answer");
   }, [index, queue, finish, progressMap]);
 
   const commit = useCallback(
     (correct: boolean, thenAdvance = false) => {
+      // Snapshot the pre-answer progress so an override can be applied cleanly.
+      prevSnapshotRef.current = useAppStore.getState().progress[question.id];
       const o = recordAnswer(question.id, correct);
       resultsRef.current.push({
         questionId: question.id,
@@ -105,6 +111,21 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
     },
     [question, recordAnswer, state, advance],
   );
+
+  // "I was right — count it": undo the miss and score it correct instead.
+  const override = useCallback(() => {
+    const o = overrideAnswer(question.id, prevSnapshotRef.current);
+    setWasCorrect(true);
+    setOverridden(true);
+    setXpGained(o.xpGained);
+    if (o.levelUp) setLevelUp(o.levelUp);
+    const last = resultsRef.current[resultsRef.current.length - 1];
+    if (last) {
+      last.correct = true;
+      last.xpGained = o.xpGained;
+      last.newlyMastered = o.newlyMastered;
+    }
+  }, [overrideAnswer, question.id]);
 
   const submit = useCallback(() => {
     if (phase !== "answer" || selection.length === 0) return;
@@ -319,7 +340,14 @@ export function QuestionPlayer({ queue, onComplete }: Props) {
             </div>
           )}
           {phase === "reveal" && (
-            <RevealPanel question={question} wasCorrect={wasCorrect} xpGained={xpGained} onContinue={advance} />
+            <RevealPanel
+              question={question}
+              wasCorrect={wasCorrect}
+              overridden={overridden}
+              xpGained={xpGained}
+              onContinue={advance}
+              onOverride={override}
+            />
           )}
         </motion.section>
       </AnimatePresence>
@@ -405,13 +433,17 @@ function OptionRow({
 function RevealPanel({
   question,
   wasCorrect,
+  overridden,
   xpGained,
   onContinue,
+  onOverride,
 }: {
   question: Question;
   wasCorrect: boolean;
+  overridden: boolean;
   xpGained: number;
   onContinue: () => void;
+  onOverride: () => void;
 }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -421,13 +453,23 @@ function RevealPanel({
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 500, damping: 22 }}
         className={`flex items-center justify-between rounded-lg px-3 py-2 font-display font-bold ${
-          wasCorrect ? "bg-confirm text-on-primary" : "bg-flag text-on-primary"
+          overridden ? "bg-sticky text-on-accent" : wasCorrect ? "bg-confirm text-on-primary" : "bg-flag text-on-primary"
         }`}
         role="status"
       >
-        <span>{wasCorrect ? "✓ Correct" : "✗ Not quite"}</span>
+        <span>{overridden ? "✓ Counted as correct" : wasCorrect ? "✓ Correct" : "✗ Not quite"}</span>
         {xpGained > 0 && <span className="font-util text-sm font-semibold">+{xpGained} XP</span>}
       </motion.div>
+
+      {/* Escape hatch for a duplicate/ambiguous item or a grading you disagree with. */}
+      {!wasCorrect && !overridden && (
+        <button
+          onClick={onOverride}
+          className="w-full rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-marker-soft hover:text-ink"
+        >
+          I was right — count it as correct
+        </button>
+      )}
 
       {question.explanation && (
         <div className="rounded-lg bg-board p-3 text-sm leading-relaxed">
