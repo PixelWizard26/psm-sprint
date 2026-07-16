@@ -48,6 +48,7 @@ function Recap({ results, onAgain }: { results: PlayerResult[]; onAgain: () => v
   const progress = useAppStore((s) => s.progress);
   const xpTotal = results.reduce((s, r) => s + r.xpGained, 0);
   const correct = results.filter((r) => r.correct).length;
+  const mastered = results.filter((r) => r.newlyMastered).length;
   // forward motion: correct answers on questions not already mastered
   const advanced = results.filter((r) => r.correct && r.state !== "mastered").length;
   // setbacks: a miss on something you'd already got familiar with or mastered
@@ -76,6 +77,33 @@ function Recap({ results, onAgain }: { results: PlayerResult[]; onAgain: () => v
           Short and steady is how this sticks — come back when you have a few minutes.
         </p>
       </header>
+
+      {results.length > 0 && (
+        <section
+          className={`-rotate-1 rounded-xl border p-4 text-center shadow-card ${
+            mastered > 0 ? "border-sticky-deep bg-sticky text-on-accent" : "border-line bg-card"
+          }`}
+          role="status"
+        >
+          {mastered > 0 ? (
+            <>
+              <p className="font-display text-2xl font-bold leading-none">
+                {mastered} question{mastered === 1 ? "" : "s"} mastered
+              </p>
+              <p className="mt-1.5 text-sm text-on-accent/80">
+                {mastered === 1
+                  ? "One more locked in for good. That's the whole game."
+                  : "Locked in for good. Sessions like this are how the exam gets easy."}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-ink-soft">
+              Nothing hit <span className="font-semibold text-ink">Mastered</span> this round — that takes two correct
+              answers on the same card. You moved {advanced} forward; keep circling back and they&#39;ll get there.
+            </p>
+          )}
+        </section>
+      )}
 
       {results.length > 0 && (
         <section className="grid grid-cols-3 gap-2 text-center">

@@ -1,3 +1,4 @@
+import { nearDuplicateIds } from "./questions";
 import type { MasteryState, Option, Question } from "./types";
 
 /**
@@ -67,12 +68,21 @@ export function formatFor(
     if (question.selectType === "multi") {
       return { kind: "hidden-count", options: question.options, showCount: false };
     }
-    const decoys = shuffled(
-      allQuestions.filter((q) => q.id !== question.id && q.selectType === "single"),
-      rng,
-    )
-      .slice(0, 3)
-      .map((q) => ({ id: q.id, text: stripChooseHint(q.text) }));
+    // Decoys must be single-answer AND visibly different questions: exclude the
+    // target's near-duplicates and dedupe by normalized text so no two choices
+    // ever read the same (the bank has word-for-word repeats).
+    const norm = (t: string) => stripChooseHint(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const dupIds = nearDuplicateIds.get(question.id) ?? new Set<string>();
+    const seenText = new Set<string>([norm(question.text)]);
+    const decoys: ReverseChoice[] = [];
+    for (const q of shuffled(allQuestions, rng)) {
+      if (decoys.length >= 3) break;
+      if (q.id === question.id || q.selectType !== "single" || dupIds.has(q.id)) continue;
+      const n = norm(q.text);
+      if (seenText.has(n)) continue;
+      seenText.add(n);
+      decoys.push({ id: q.id, text: stripChooseHint(q.text) });
+    }
     const reverseChoices = shuffled([{ id: question.id, text: stripChooseHint(question.text) }, ...decoys], rng);
     return { kind: "reverse", options: question.options, showCount: false, reverseChoices };
   }

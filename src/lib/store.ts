@@ -49,6 +49,8 @@ interface AppState extends PersistedState {
   hasHydrated: boolean;
   setHasHydrated: (v: boolean) => void;
   recordAnswer: (questionId: string, wasCorrect: boolean, now?: number) => AnswerOutcome;
+  /** "I was right — count it": re-apply as a correct answer from the pre-answer snapshot. */
+  overrideAnswer: (questionId: string, prevSnapshot?: QuestionProgress) => AnswerOutcome;
   recordMockExam: (record: MockExamRecord) => string[];
   setExamDate: (date: string | null) => void;
   exportState: () => string;
@@ -179,6 +181,37 @@ export const useAppStore = create<AppState>()(
 
         set({ progress, xp, streak, badges, localUpdatedAt: Date.now() });
         return { correct: wasCorrect, effortfulRecall, newlyMastered, firstTry, xpGained, levelUp, newBadges };
+      },
+
+      overrideAnswer: (questionId, prevSnapshot) => {
+        const state = get();
+        const now = Date.now();
+        // Apply a correct answer to the state *before* the miss, so the wrong
+        // answer's level/stability hit is undone rather than layered on.
+        const base = prevSnapshot ?? newProgress();
+        const { next, newlyMastered, effortfulRecall } = applyAnswer(base, true, now);
+        const firstTry = base.attempts === 0;
+        const xpGained = answerXp({ correct: true, firstTry, effortfulRecall, newlyMastered });
+
+        const beforeLevel = levelForXp(state.xp);
+        const xp = state.xp + xpGained;
+        const afterLevel = levelForXp(xp);
+        const levelUp = afterLevel.index > beforeLevel.index ? afterLevel.name : null;
+
+        const progress = { ...state.progress, [questionId]: next };
+        const streak = recordStudyDay(state.streak, isoDate(now));
+        const nowEarned = earnedBadges({ questions, progress, lastExamSecondsLeft: null });
+        const badges = { ...state.badges };
+        const newBadges: string[] = [];
+        for (const id of nowEarned) {
+          if (!badges[id]) {
+            badges[id] = new Date(now).toISOString();
+            newBadges.push(id);
+          }
+        }
+
+        set({ progress, xp, streak, badges, localUpdatedAt: now });
+        return { correct: true, effortfulRecall, newlyMastered, firstTry, xpGained, levelUp, newBadges };
       },
 
       recordMockExam: (record) => {
